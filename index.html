@@ -1385,7 +1385,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: WINNERS ONLY (NO USER APPROVAL MESSAGES HERE) -->
+  <!-- MODAL 2: WINNERS ONLY -->
   <div id="notifModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -1396,7 +1396,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: PRIVATE ADMIN PANEL (NO PASSWORD • 0946161962 ONLY • 5 TAPS) -->
+  <!-- MODAL 3: PRIVATE ADMIN PANEL (0946161962 + NAME "ዮኒ" ONLY • 5 TAPS) -->
   <div id="adminModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -1471,7 +1471,7 @@
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
               ስክሪንሾት ወደ ቻናል <strong>@getachewufikadujirata1</strong> እና መልእክቶች ወደ ተጠቃሚው ቴሌግራም ዋና ቻት በቀጥታ ይላካሉ፦
             </p>
-            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል Username / ሊንክ</label>
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል Username</label>
             <input type="text" id="tgChannelInput" class="input-field" value="@getachewufikadujirata1" style="margin-bottom:8px;" />
 
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
@@ -1487,13 +1487,10 @@
 
   <script>
     const ADMIN_ALLOWED_PHONE = "0946161962";
+    const ADMIN_ALLOWED_NAMES = ["ዮኒ", "yoni"];
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios";
-    const DEFAULT_CHANNEL_URL = "https://t.me/getachewufikadujirata1";
     const DEFAULT_CHANNEL_USERNAME = "@getachewufikadujirata1";
-
-    // Optional Global Shared Cloud Sync Endpoint (so Admin posts appear on ALL users' devices immediately)
-    const SHARED_SYNC_URL = window.GF_BACKEND_URL || "";
 
     let pendingDeleteAction = null;
     let pendingDecisionConfirm = null;
@@ -1585,13 +1582,13 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v12", defaultRaffles),
-      orders: safeRead("gf_orders_v12", []),
-      banks: safeRead("gf_banks_v12", defaultBanks),
-      winners: safeRead("gf_winners_v12", defaultWinners),
-      usersRegistry: safeRead("gf_users_v12", []),
-      profile: safeRead("gf_profile_v12", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v12", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
+      raffles: safeRead("gf_raffles_v13", defaultRaffles),
+      orders: safeRead("gf_orders_v13", []),
+      banks: safeRead("gf_banks_v13", defaultBanks),
+      winners: safeRead("gf_winners_v13", defaultWinners),
+      usersRegistry: safeRead("gf_users_v13", []),
+      profile: safeRead("gf_profile_v13", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v13", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
     };
 
     if (!db.telegram.token) db.telegram.token = DEFAULT_BOT_TOKEN;
@@ -1599,60 +1596,103 @@
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v12", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v12", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v12", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v12", JSON.stringify(db.winners));
-        localStorage.setItem("gf_users_v12", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_profile_v12", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v12", JSON.stringify(db.telegram));
-      } catch (e) {}
-      pushGlobalSync();
-    }
-
-    // ==========================================
-    // GLOBAL BROADCAST SYNC (ADMIN POSTS -> ALL USERS)
-    // ==========================================
-    async function pushGlobalSync() {
-      if (!SHARED_SYNC_URL) return;
-      try {
-        await fetch(`${SHARED_SYNC_URL}/api/sync`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            raffles: db.raffles,
-            banks: db.banks,
-            winners: db.winners,
-            orders: db.orders.map(o => ({ ...o, receipt: "" }))
-          })
-        });
+        localStorage.setItem("gf_raffles_v13", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v13", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v13", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v13", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v13", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_profile_v13", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v13", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
-    async function pullGlobalSync() {
-      if (!SHARED_SYNC_URL) return;
+    // ==========================================
+    // ONLINE CLOUD SYNC VIA TELEGRAM CHANNEL UPDATES (ALL USERS SEE ADMIN UPDATES)
+    // ==========================================
+    async function broadcastOnlineStateToChannel() {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token) return;
       try {
-        const res = await fetch(`${SHARED_SYNC_URL}/api/sync`);
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
-          db.raffles = remote.raffles;
-          if (Array.isArray(remote.banks)) db.banks = remote.banks;
-          if (Array.isArray(remote.winners)) db.winners = remote.winners;
-          localStorage.setItem("gf_raffles_v12", JSON.stringify(db.raffles));
-          localStorage.setItem("gf_banks_v12", JSON.stringify(db.banks));
-          localStorage.setItem("gf_winners_v12", JSON.stringify(db.winners));
-          renderHome();
+        // Lightweight metadata without base64 blobs so Telegram accepts it instantaneously
+        const lightState = {
+          ts: Date.now(),
+          raffles: db.raffles.map(r => ({
+            id: r.id,
+            featured: r.featured,
+            tag: r.tag,
+            title: r.title,
+            model: r.model,
+            desc: r.desc,
+            image: r.image && r.image.startsWith("http") ? r.image : "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
+            price: r.price,
+            totalTickets: r.totalTickets,
+            manualSoldOffset: r.manualSoldOffset,
+            endTime: r.endTime
+          })),
+          banks: db.banks,
+          winners: db.winners
+        };
+        const blob = new Blob([JSON.stringify(lightState)], { type: "application/json" });
+        const fd = new FormData();
+        fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
+        fd.append("document", blob, "gf_state.json");
+        fd.append("caption", "#GF_STATE_SYNC");
+        const resp = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd });
+        const data = await resp.json();
+        if (data && data.ok && data.result && data.result.message_id) {
+          // Pin the state message silently so every client fetches the latest state
+          await fetch(`https://api.telegram.org/bot${token}/pinChatMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: DEFAULT_CHANNEL_USERNAME,
+              message_id: data.result.message_id,
+              disable_notification: true
+            })
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function pullOnlineStateFromChannel() {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token) return;
+      try {
+        const chatResp = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(DEFAULT_CHANNEL_USERNAME)}`);
+        const chatJson = await chatResp.json();
+        const pinned = chatJson && chatJson.ok && chatJson.result && chatJson.result.pinned_message;
+        if (pinned && pinned.document && pinned.caption && pinned.caption.includes("#GF_STATE_SYNC")) {
+          const fileResp = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${pinned.document.file_id}`);
+          const fileJson = await fileResp.json();
+          if (fileJson && fileJson.ok && fileJson.result && fileJson.result.file_path) {
+            const rawResp = await fetch(`https://api.telegram.org/file/bot${token}/${fileJson.result.file_path}`);
+            const remote = await rawResp.json();
+            if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
+              // Merge remote raffles while preserving any local base64 images
+              const localImgMap = {};
+              db.raffles.forEach(lr => { if (lr.image && lr.image.startsWith("data:")) localImgMap[lr.id] = lr.image; });
+              db.raffles = remote.raffles.map(rr => ({
+                ...rr,
+                image: localImgMap[rr.id] || rr.image
+              }));
+              if (Array.isArray(remote.banks)) db.banks = remote.banks;
+              if (Array.isArray(remote.winners)) db.winners = remote.winners;
+              localStorage.setItem("gf_raffles_v13", JSON.stringify(db.raffles));
+              localStorage.setItem("gf_banks_v13", JSON.stringify(db.banks));
+              localStorage.setItem("gf_winners_v13", JSON.stringify(db.winners));
+              renderHome();
+            }
+          }
         }
       } catch (e) {}
     }
 
     // ==========================================
-    // RELIABLE TELEGRAM CHANNEL RECEIPT UPLOAD (@getachewufikadujirata1)
+    // FAST (<5 SEC) TELEGRAM CHANNEL RECEIPT UPLOAD (@getachewufikadujirata1)
     // ==========================================
     function dataURLToBlob(dataUrl) {
       const parts = dataUrl.split(",");
-      const mime = parts[0].match(/:(.*?);/)[1] || "image/jpeg";
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
       const binary = atob(parts[1]);
       const len = binary.length;
       const arr = new Uint8Array(len);
@@ -1671,8 +1711,7 @@
       }
       if (!token) return false;
 
-      const padLen = 3;
-      const numsStr = order.numbers.map(n => "#" + String(n).padStart(padLen, "0")).join(", ");
+      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
       const caption =
         `🧾 አዲስ የክፍያ ማረጋገጫ (New Receipt)\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
@@ -1685,6 +1724,9 @@
         `💰 ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
         `🕒 ሰዓት: ${order.createdAt}`;
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4500);
+
       try {
         const blob = dataURLToBlob(dataUrl);
         const fd = new FormData();
@@ -1694,11 +1736,14 @@
 
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
           method: "POST",
-          body: fd
+          body: fd,
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
         const json = await resp.json();
         return Boolean(json && json.ok);
       } catch (e) {
+        clearTimeout(timeoutId);
         return false;
       }
     }
@@ -1774,7 +1819,7 @@
     }
 
     // ==========================================
-    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN + LOGOUT
+    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN + STRICT SINGLE REGISTRATION FOR 0946161962
     // ==========================================
     const gateTranslations = {
       am: {
@@ -1882,6 +1927,15 @@
         return;
       }
 
+      // STRICT RULE: 0946161962 (or any already registered phone) CANNOT register more than ONCE!
+      const alreadyExists = db.usersRegistry.some(u => u.phone === phone);
+      if (alreadyExists) {
+        showToast("❌ ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል! በፍጹም ድጋሚ መመዝገብ አይቻልም፤ «ግባ (Login)» ይጠቀሙ።");
+        switchAuthMode("login");
+        document.getElementById("loginIdentifierInput").value = phone;
+        return;
+      }
+
       const userObj = {
         name,
         phone,
@@ -1889,14 +1943,7 @@
         tgChatId: tgUserChatId || (db.profile && db.profile.tgChatId) || ""
       };
 
-      // Save in usersRegistry so user can Log In again after Logout
-      const existingIdx = db.usersRegistry.findIndex(u => u.phone === phone);
-      if (existingIdx >= 0) {
-        db.usersRegistry[existingIdx] = userObj;
-      } else {
-        db.usersRegistry.push(userObj);
-      }
-
+      db.usersRegistry.push(userObj);
       db.profile = userObj;
       saveDB();
       document.getElementById("signUpGate").classList.remove("open");
@@ -1912,7 +1959,6 @@
         return;
       }
 
-      // Check registered users and past orders
       let foundUser = db.usersRegistry.find(
         u => u.phone === query || u.name.toLowerCase() === query
       );
@@ -1932,7 +1978,6 @@
         }
       }
 
-      // Reject unregistered phone numbers/names
       if (!foundUser) {
         showToast("❌ ይህ ስልክ ቁጥር ወይም ስም አልተመዘገበም! መጀመሪያ «ተመዝገብ» የሚለውን ይጫኑ።");
         return;
@@ -1950,7 +1995,6 @@
     }
 
     function logoutUser() {
-      // Keep user in usersRegistry so they can log back in, clear active session
       db.profile = { name: "", phone: "", lang: currentLang, tgChatId: tgUserChatId || "" };
       saveDB();
       updateHeaderSignUpBadge();
@@ -1958,7 +2002,6 @@
       document.getElementById("gateNameInput").value = "";
       document.getElementById("gatePhoneInput").value = "";
 
-      // Open Login/SignUp screen immediately
       selectInitialLanguage(currentLang);
       switchAuthMode("login");
       document.getElementById("signUpGate").classList.add("open");
@@ -1976,8 +2019,14 @@
     }
 
     // ==========================================
-    // SILENT PRIVATE ADMIN TRIGGER (5 TAPS • 0946161962 ONLY • NO PASSWORD)
+    // STRICT ADMIN CHECK: PHONE 0946161962 + NAME "ዮኒ" (OR "YONI") + 5 TAPS
     // ==========================================
+    function isAuthorizedAdmin() {
+      if (!db.profile || db.profile.phone !== ADMIN_ALLOWED_PHONE) return false;
+      const nm = (db.profile.name || "").trim().toLowerCase();
+      return ADMIN_ALLOWED_NAMES.includes(nm);
+    }
+
     let tapCount = 0;
     let firstTapTime = 0;
     document.getElementById("secretAdminTrigger").addEventListener("click", () => {
@@ -1992,7 +2041,7 @@
       if (tapCount >= 5 && (now - firstTapTime) <= 8000) {
         tapCount = 0;
         firstTapTime = 0;
-        if (db.profile && db.profile.phone === ADMIN_ALLOWED_PHONE) {
+        if (isAuthorizedAdmin()) {
           document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || DEFAULT_BOT_TOKEN;
           document.getElementById("tgChannelInput").value = (db.telegram && db.telegram.channel) || DEFAULT_CHANNEL_USERNAME;
           renderAdminOrders();
@@ -2004,7 +2053,7 @@
       }
     });
 
-    function compressImageFile(file, maxWidth, callback) {
+    function compressImageFile(file, maxWidth, quality, callback) {
       const reader = new FileReader();
       reader.onload = function(event) {
         const img = new Image();
@@ -2020,7 +2069,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", 0.82));
+          callback(canvas.toDataURL("image/jpeg", quality));
         };
         img.src = event.target.result;
       };
@@ -2031,7 +2080,7 @@
       const file = input.files && input.files[0];
       if (!file) return;
       document.getElementById("carPhotoLabel").textContent = file.name;
-      compressImageFile(file, 900, (dataUrl) => {
+      compressImageFile(file, 720, 0.78, (dataUrl) => {
         uploadedCarPhotoData = dataUrl;
         const prev = document.getElementById("newCarPhotoPreview");
         prev.src = uploadedCarPhotoData;
@@ -2040,7 +2089,7 @@
     }
 
     // ==========================================
-    // EDIT CAR SETTINGS MODAL (UNLIMITED COUNT + % SYNC)
+    // EDIT CAR SETTINGS MODAL (UNLIMITED COUNT + % SYNC + ONLINE BROADCAST)
     // ==========================================
     function openEditCarModal(id) {
       const r = db.raffles.find(x => x.id === id);
@@ -2082,13 +2131,13 @@
       const file = input.files && input.files[0];
       if (!file) return;
       document.getElementById("editCarFileName").textContent = file.name;
-      compressImageFile(file, 900, (dataUrl) => {
+      compressImageFile(file, 720, 0.78, (dataUrl) => {
         editedCarPhotoData = dataUrl;
         document.getElementById("editCarPhotoPreview").src = editedCarPhotoData;
       });
     }
 
-    function saveEditedCar() {
+    async function saveEditedCar() {
       const id = document.getElementById("editCarId").value;
       const idx = db.raffles.findIndex(x => x.id === id);
       if (idx === -1) return;
@@ -2123,7 +2172,8 @@
       if (selectedRaffleId === r.id && isGridOpen) {
         renderNumberGrid();
       }
-      showToast(`✅ ተቀምጧል! (${newTotal} ቲኬቶች)`);
+      showToast(`✅ ተቀምጧል! (${newTotal} ቲኬቶች) ለሁሉም ተሰራጭቷል።`);
+      broadcastOnlineStateToChannel();
     }
 
     // ==========================================
@@ -2237,7 +2287,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v12", db.raffles);
+      db.raffles = safeRead("gf_raffles_v13", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2340,7 +2390,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v12", db.raffles);
+      db.raffles = safeRead("gf_raffles_v13", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2538,7 +2588,8 @@
       const file = input.files && input.files[0];
       if (!file) return;
       document.getElementById("fileLabel").textContent = file.name;
-      compressImageFile(file, 900, (dataUrl) => {
+      // Fast lightweight compression (<5s upload to Telegram channel)
+      compressImageFile(file, 640, 0.72, (dataUrl) => {
         uploadedReceiptData = dataUrl;
         const img = document.getElementById("receiptPreview");
         img.src = uploadedReceiptData;
@@ -2586,7 +2637,7 @@
       db.orders.unshift(newOrder);
       saveDB();
 
-      // Forward receipt screenshot directly to @getachewufikadujirata1 channel
+      // Send directly to @getachewufikadujirata1 channel in under 5 seconds
       await forwardReceiptToChannel(newOrder, uploadedReceiptData);
 
       btn.disabled = false;
@@ -2659,7 +2710,6 @@
       document.getElementById("lockedPhoneBox").textContent = ph;
     }
 
-    // Winners Only (User approval/rejection messages go directly to Telegram Bot main chat)
     function openNotifications() {
       document.getElementById("notifDot").style.display = "none";
       const winnersHtml = db.winners.map(w => `
@@ -2802,7 +2852,7 @@
       if (sent) {
         showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።");
       } else {
-        showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! (ተጠቃሚው በቴሌግራም ቦት ሲገባ ይደርሰዋል)" : "❌ ውድቅ ተደርጓል!");
+        showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል!" : "❌ ውድቅ ተደርጓል!");
       }
     }
 
@@ -2835,6 +2885,10 @@
         return showToast("የመኪናውን ስም ያስገቡ!");
       }
 
+      const btn = document.getElementById("btnAddRaffle");
+      btn.disabled = true;
+      btn.textContent = "በመልቀቅ ላይ...";
+
       const newRaffle = {
         id: "r_" + Date.now(),
         featured: false,
@@ -2852,26 +2906,11 @@
       db.raffles.unshift(newRaffle);
       saveDB();
 
-      // Broadcast new raffle announcement to Telegram channel so all users see it immediately
-      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (token) {
-        try {
-          const blob = dataURLToBlob(uploadedCarPhotoData);
-          const fd = new FormData();
-          fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
-          fd.append("photo", blob, `car_${newRaffle.id}.jpg`);
-          fd.append(
-            "caption",
-            `🚗 አዲስ የመኪና ዕጣ ተለቋል!\n` +
-            `━━━━━━━━━━━━━━━━━━━━\n` +
-            `🏆 ${newRaffle.title} (${newRaffle.model})\n` +
-            `🎟️ የትኬት ዋጋ: ${newRaffle.price.toLocaleString()} Birr\n` +
-            `🔢 ጠቅላላ ትኬቶች: ${newRaffle.totalTickets}\n` +
-            `ትኬትዎን አሁኑኑ ይቁረጡ!`
-          );
-          await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
-        } catch (e) {}
-      }
+      // Broadcast online state so ALL users see this car immediately
+      await broadcastOnlineStateToChannel();
+
+      btn.disabled = false;
+      btn.textContent = "+ መኪና መዝግብና ለሁሉም ልቀቅ";
 
       uploadedCarPhotoData = "";
       document.getElementById("newCarPhotoFile").value = "";
@@ -2917,6 +2956,7 @@
         saveDB();
         renderAdminRaffles();
         renderHome();
+        broadcastOnlineStateToChannel();
         showToast("🗑️ መኪናው ተሰርዟል!");
       });
     }
@@ -2932,8 +2972,9 @@
       db.winners.unshift({ id: "w_" + Date.now(), name, phone, lottery, ticket, prize, date: new Date().toLocaleString() });
       saveDB();
       renderAdminWinners();
+      broadcastOnlineStateToChannel();
       document.getElementById("notifDot").style.display = "block";
-      showToast("🏆 አሸናፊው በ Notifications ላይ ተለቋል!");
+      showToast("🏆 አሸናፊው ለሁሉም ተጠቃሚ ተለቋል!");
     }
 
     function renderAdminWinners() {
@@ -2953,6 +2994,7 @@
         db.winners.splice(idx, 1);
         saveDB();
         renderAdminWinners();
+        broadcastOnlineStateToChannel();
         showToast("🗑️ የአሸናፊ ታሪክ ተሰርዟል!");
       });
     }
@@ -2969,6 +3011,7 @@
       document.getElementById("newBankHolder").value = "";
       document.getElementById("newBankAcc").value = "";
       renderAdminBanks();
+      broadcastOnlineStateToChannel();
       showToast("✅ አዲስ ባንክ ተጨምሯል!");
     }
 
@@ -2989,6 +3032,7 @@
     function updateBank(idx, key, val) {
       db.banks[idx][key] = val;
       saveDB();
+      broadcastOnlineStateToChannel();
       showToast("✅ የባንክ መረጃ ተዘምኗል!");
     }
 
@@ -2997,6 +3041,7 @@
         db.banks.splice(idx, 1);
         saveDB();
         renderAdminBanks();
+        broadcastOnlineStateToChannel();
         showToast("🗑️ ባንኩ ተሰርዟል!");
       });
     }
@@ -3019,46 +3064,7 @@
     renderHome();
     renderProfile();
     checkFirstEntrySignUp();
-    pullGlobalSync();
+    pullOnlineStateFromChannel();
   </script>
-
-  <!-- =====================================================================
-       PYTHON SHARED BACKEND + TELEGRAM BOT (`server.py`)
-       Run this on PythonAnywhere / Render / VPS and set `window.GF_BACKEND_URL`
-       so every Admin car post syncs instantaneously across all users' phones:
-       ---------------------------------------------------------------------
-       from flask import Flask, request, jsonify, send_file
-       import json, os
-
-       app = Flask(__name__)
-       SYNC_FILE = "shared_state.json"
-
-       @app.after_request
-       def add_cors(resp):
-           resp.headers["Access-Control-Allow-Origin"] = "*"
-           resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
-           resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-           return resp
-
-       @app.route("/")
-       def home():
-           return send_file("index.html")
-
-       @app.route("/api/sync", methods=["GET", "POST", "OPTIONS"])
-       def sync():
-           if request.method == "OPTIONS":
-               return "", 204
-           if request.method == "POST":
-               with open(SYNC_FILE, "w", encoding="utf-8") as f:
-                   json.dump(request.json, f, ensure_ascii=False)
-               return jsonify({"ok": True})
-           if not os.path.exists(SYNC_FILE):
-               return jsonify({})
-           with open(SYNC_FILE, "r", encoding="utf-8") as f:
-               return jsonify(json.load(f))
-
-       if __name__ == "__main__":
-           app.run(host="0.0.0.0", port=5000)
-  ===================================================================== -->
 </body>
 </html>
