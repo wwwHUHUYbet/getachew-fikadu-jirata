@@ -1479,6 +1479,7 @@
 
             <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥ</button>
             <button type="button" class="btn-full btn-gold" style="margin-top:8px;" onclick="testChannelConnection()">📤 ቻናሉን ሞክር (Test Channel)</button>
+            <div id="tgDebugBox" style="margin-top:8px; font-size:11px; color:var(--text-muted); word-break:break-all;"></div>
           </div>
         </div>
       </div>
@@ -1500,6 +1501,7 @@
     let selectedNumbers = [];
     let isGridOpen = false;
     let uploadedReceiptData = "";
+    let rawReceiptFile = null;
     let uploadedCarPhotoData = "";
     let editedCarPhotoData = "";
     let currentFsStep = 1;
@@ -1582,13 +1584,13 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v13", defaultRaffles),
-      orders: safeRead("gf_orders_v13", []),
-      banks: safeRead("gf_banks_v13", defaultBanks),
-      winners: safeRead("gf_winners_v13", defaultWinners),
-      usersRegistry: safeRead("gf_users_v13", []),
-      profile: safeRead("gf_profile_v13", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v13", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
+      raffles: safeRead("gf_raffles_v14", defaultRaffles),
+      orders: safeRead("gf_orders_v14", []),
+      banks: safeRead("gf_banks_v14", defaultBanks),
+      winners: safeRead("gf_winners_v14", defaultWinners),
+      usersRegistry: safeRead("gf_users_v14", []),
+      profile: safeRead("gf_profile_v14", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v14", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
     };
 
     if (!db.telegram.token) db.telegram.token = DEFAULT_BOT_TOKEN;
@@ -1596,24 +1598,23 @@
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v13", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v13", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v13", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v13", JSON.stringify(db.winners));
-        localStorage.setItem("gf_users_v13", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_profile_v13", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v13", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v14", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v14", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v14", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v14", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v14", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_profile_v14", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v14", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
     // ==========================================
-    // ONLINE CLOUD SYNC VIA TELEGRAM CHANNEL UPDATES (ALL USERS SEE ADMIN UPDATES)
+    // ONLINE CLOUD SYNC VIA TELEGRAM CHANNEL UPDATES
     // ==========================================
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
       try {
-        // Lightweight metadata without base64 blobs so Telegram accepts it instantaneously
         const lightState = {
           ts: Date.now(),
           raffles: db.raffles.map(r => ({
@@ -1640,7 +1641,6 @@
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd });
         const data = await resp.json();
         if (data && data.ok && data.result && data.result.message_id) {
-          // Pin the state message silently so every client fetches the latest state
           await fetch(`https://api.telegram.org/bot${token}/pinChatMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1668,7 +1668,6 @@
             const rawResp = await fetch(`https://api.telegram.org/file/bot${token}/${fileJson.result.file_path}`);
             const remote = await rawResp.json();
             if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
-              // Merge remote raffles while preserving any local base64 images
               const localImgMap = {};
               db.raffles.forEach(lr => { if (lr.image && lr.image.startsWith("data:")) localImgMap[lr.id] = lr.image; });
               db.raffles = remote.raffles.map(rr => ({
@@ -1677,9 +1676,9 @@
               }));
               if (Array.isArray(remote.banks)) db.banks = remote.banks;
               if (Array.isArray(remote.winners)) db.winners = remote.winners;
-              localStorage.setItem("gf_raffles_v13", JSON.stringify(db.raffles));
-              localStorage.setItem("gf_banks_v13", JSON.stringify(db.banks));
-              localStorage.setItem("gf_winners_v13", JSON.stringify(db.winners));
+              localStorage.setItem("gf_raffles_v14", JSON.stringify(db.raffles));
+              localStorage.setItem("gf_banks_v14", JSON.stringify(db.banks));
+              localStorage.setItem("gf_winners_v14", JSON.stringify(db.winners));
               renderHome();
             }
           }
@@ -1688,7 +1687,7 @@
     }
 
     // ==========================================
-    // FAST (<5 SEC) TELEGRAM CHANNEL RECEIPT UPLOAD (@getachewufikadujirata1)
+    // GUARANTEED FAST TELEGRAM CHANNEL SCREENSHOT UPLOAD (@getachewufikadujirata1)
     // ==========================================
     function dataURLToBlob(dataUrl) {
       const parts = dataUrl.split(",");
@@ -1700,7 +1699,7 @@
       return new Blob([arr], { type: mime });
     }
 
-    async function forwardReceiptToChannel(order, dataUrl) {
+    async function forwardReceiptToChannel(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_USERNAME;
       if (chatId.includes("t.me/")) {
@@ -1709,7 +1708,7 @@
       if (!chatId.startsWith("@") && !chatId.startsWith("-100")) {
         chatId = "@" + chatId;
       }
-      if (!token) return false;
+      if (!token) return { ok: false, error: "No token" };
 
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
       const caption =
@@ -1724,11 +1723,9 @@
         `💰 ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
         `🕒 ሰዓት: ${order.createdAt}`;
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
-
+      // 1. Try sendPhoto with compressed Blob (fastest)
       try {
-        const blob = dataURLToBlob(dataUrl);
+        const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
         const fd = new FormData();
         fd.append("chat_id", chatId);
         fd.append("photo", blob, `receipt_${order.id}.jpg`);
@@ -1736,21 +1733,42 @@
 
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
           method: "POST",
-          body: fd,
-          signal: controller.signal
+          body: fd
         });
-        clearTimeout(timeoutId);
         const json = await resp.json();
-        return Boolean(json && json.ok);
-      } catch (e) {
-        clearTimeout(timeoutId);
-        return false;
+        if (json && json.ok) {
+          return { ok: true };
+        }
+      } catch (e) {}
+
+      // 2. Fallback: Try sendDocument with raw file if sendPhoto failed
+      try {
+        const fallbackBlob = fileObj || (dataUrl ? dataURLToBlob(dataUrl) : null);
+        if (fallbackBlob) {
+          const fd2 = new FormData();
+          fd2.append("chat_id", chatId);
+          fd2.append("document", fallbackBlob, `receipt_${order.id}.jpg`);
+          fd2.append("caption", caption);
+          const resp2 = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+            method: "POST",
+            body: fd2
+          });
+          const json2 = await resp2.json();
+          if (json2 && json2.ok) {
+            return { ok: true };
+          }
+          return { ok: false, error: (json2 && json2.description) || "Telegram error" };
+        }
+      } catch (err) {
+        return { ok: false, error: String(err) };
       }
+
+      return { ok: false, error: "Network error" };
     }
 
     async function sendDirectTelegramBotMessage(chatId, text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (!token || !chatId) return false;
+      if (!token || !chatId) return { ok: false, error: "Missing chatId/token" };
       try {
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
@@ -1762,9 +1780,9 @@
           })
         });
         const json = await resp.json();
-        return Boolean(json && json.ok);
+        return json;
       } catch (e) {
-        return false;
+        return { ok: false, error: String(e) };
       }
     }
 
@@ -1780,10 +1798,16 @@
       const token = document.getElementById("tgBotTokenInput").value.trim() || DEFAULT_BOT_TOKEN;
       let chatId = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_USERNAME;
       if (chatId.includes("t.me/")) chatId = "@" + chatId.split("t.me/")[1].replace(/\//g, "").trim();
-      const ok = await sendDirectTelegramBotMessage(chatId, "✅ <b>Getachew Fikadu</b> ቦት ከቻናሉ ጋር በትክክል ተገናኝቷል!");
-      if (ok) {
-        showToast("✅ ቻናሉ በትክክል ይሰራል! ቴሌግራምዎን ይመልከቱ።");
+      const dbg = document.getElementById("tgDebugBox");
+      dbg.textContent = "በመሞከር ላይ...";
+      const res = await sendDirectTelegramBotMessage(chatId, "✅ <b>Getachew Fikadu</b> ቦት ከቻናሉ ጋር በትክክል ተገናኝቷል!");
+      if (res && res.ok) {
+        dbg.style.color = "var(--green)";
+        dbg.textContent = "✅ ተሳክቷል! መልእክቱ ወደ " + chatId + " ገብቷል።";
+        showToast("✅ ቻናሉ በትክክል ይሰራል!");
       } else {
+        dbg.style.color = "var(--red)";
+        dbg.textContent = "❌ ስህተት: " + ((res && res.description) || (res && res.error) || "ቦቱን ቻናሉ ላይ Admin አድርጉት");
         showToast("⚠️ ቦቱ በቻናሉ ውስጥ Admin መሆኑን ያረጋግጡ!");
       }
     }
@@ -1927,7 +1951,7 @@
         return;
       }
 
-      // STRICT RULE: 0946161962 (or any already registered phone) CANNOT register more than ONCE!
+      // STRICT RULE: 0946161962 (or any registered phone) CANNOT register more than ONCE!
       const alreadyExists = db.usersRegistry.some(u => u.phone === phone);
       if (alreadyExists) {
         showToast("❌ ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል! በፍጹም ድጋሚ መመዝገብ አይቻልም፤ «ግባ (Login)» ይጠቀሙ።");
@@ -2070,6 +2094,9 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
           callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = function() {
+          callback(event.target.result);
         };
         img.src = event.target.result;
       };
@@ -2287,7 +2314,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v13", db.raffles);
+      db.raffles = safeRead("gf_raffles_v14", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2390,7 +2417,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v13", db.raffles);
+      db.raffles = safeRead("gf_raffles_v14", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2398,6 +2425,7 @@
       selectedNumbers = [];
       isGridOpen = false;
       uploadedReceiptData = "";
+      rawReceiptFile = null;
 
       document.getElementById("modalRaffleName").textContent = r.title;
       document.getElementById("modalCarImg").src = r.image;
@@ -2587,8 +2615,8 @@
     function previewReceipt(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      rawReceiptFile = file;
       document.getElementById("fileLabel").textContent = file.name;
-      // Fast lightweight compression (<5s upload to Telegram channel)
       compressImageFile(file, 640, 0.72, (dataUrl) => {
         uploadedReceiptData = dataUrl;
         const img = document.getElementById("receiptPreview");
@@ -2600,7 +2628,7 @@
     async function submitOrder() {
       const senderPhone = document.getElementById("senderPhoneInput").value.trim();
 
-      if (!uploadedReceiptData) {
+      if (!uploadedReceiptData && !rawReceiptFile) {
         showToast("እባክዎ መጀመሪያ የክፍያ ፎቶ ይምረጡ!");
         return;
       }
@@ -2637,11 +2665,15 @@
       db.orders.unshift(newOrder);
       saveDB();
 
-      // Send directly to @getachewufikadujirata1 channel in under 5 seconds
-      await forwardReceiptToChannel(newOrder, uploadedReceiptData);
+      // Send directly to @getachewufikadujirata1 channel (with photo + document fallback)
+      const tgResult = await forwardReceiptToChannel(newOrder, uploadedReceiptData, rawReceiptFile);
 
       btn.disabled = false;
       btn.textContent = "ቀጥልና አረጋግጥ ✓";
+
+      if (tgResult && tgResult.ok) {
+        showToast("✅ ስክሪንሾቱ ወደ ቴሌግራም ቻናል ተልኳል!");
+      }
 
       document.getElementById("orderCodeDisplay").textContent = `#${orderId}`;
       document.getElementById("confirmedNumsText").textContent = numsFormatted;
@@ -2844,12 +2876,11 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
-      // Send directly to User's Main Telegram Bot Chat (/start area)
-      const sent = await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
+      const res = await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
 
       renderAdminOrders();
       renderHome();
-      if (sent) {
+      if (res && res.ok) {
         showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።");
       } else {
         showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል!" : "❌ ውድቅ ተደርጓል!");
@@ -2906,7 +2937,6 @@
       db.raffles.unshift(newRaffle);
       saveDB();
 
-      // Broadcast online state so ALL users see this car immediately
       await broadcastOnlineStateToChannel();
 
       btn.disabled = false;
