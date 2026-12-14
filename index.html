@@ -50,6 +50,53 @@
       min-height: 100vh;
     }
 
+    /* Entry Gate (Language Selection -> Sign Up) */
+    .signup-gate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at top, #171d2b 0%, #090b10 78%);
+      z-index: 300;
+      overflow-y: auto;
+      padding: 20px 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .signup-gate.open {
+      display: flex;
+    }
+    .signup-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 24px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .lang-choice-btn {
+      width: 100%;
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .lang-choice-btn:active {
+      transform: scale(0.98);
+      background: var(--gold-dim);
+    }
+
     /* Header */
     .topbar {
       position: sticky;
@@ -62,7 +109,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     body.light-theme .topbar {
       background: rgba(255, 255, 255, 0.95);
@@ -71,14 +118,14 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       user-select: none;
     }
     .trophy-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #ffca28, #d97706);
       display: flex;
       align-items: center;
@@ -86,13 +133,14 @@
       color: #090b10;
       box-shadow: 0 4px 14px rgba(245, 180, 0, 0.35);
       transition: transform 0.08s;
+      flex-shrink: 0;
     }
     .brand:active .trophy-box {
       transform: scale(0.92);
     }
     .brand-title {
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.15;
       color: var(--gold);
     }
@@ -100,7 +148,22 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
+    }
+
+    .signup-pill-btn {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .lang-select {
@@ -108,17 +171,17 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 12px;
+      padding: 7px 6px;
+      font-size: 11px;
       font-weight: 700;
       outline: none;
     }
 
     .icon-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--bg-card-2);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -126,11 +189,12 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .notif-dot {
       position: absolute;
-      top: 7px;
-      right: 8px;
+      top: 6px;
+      right: 7px;
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -150,7 +214,7 @@
       overflow-x: auto;
     }
     .pill {
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -362,6 +426,18 @@
     .input-field:focus {
       border-color: var(--gold);
     }
+    .input-locked {
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     .pin-input {
       text-align: center;
       font-size: 24px;
@@ -410,6 +486,22 @@
     .status-pending { background: var(--gold-dim); color: var(--gold); }
     .status-rejected { background: var(--red-dim); color: var(--red); }
 
+    /* Gallery Photo Picker Box */
+    .gallery-picker-box {
+      border: 2px dashed var(--border-gold);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--bg-card);
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: background 0.15s, border-color 0.15s;
+      display: block;
+    }
+    .gallery-picker-box:active {
+      background: var(--gold-dim);
+    }
+
     /* Bottom Nav */
     .bottom-nav {
       position: fixed;
@@ -457,6 +549,7 @@
       z-index: 90;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
     .fullscreen-view.open {
       display: block;
@@ -544,7 +637,7 @@
       width: 100vw;
       height: 100vh;
       background: rgba(0, 0, 0, 0.97);
-      z-index: 200;
+      z-index: 220;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -561,13 +654,14 @@
       box-shadow: 0 0 40px rgba(245, 180, 0, 0.25);
     }
 
-    /* Delete PIN Modal */
+    /* Delete PIN & Edit Car Modals */
     .pin-modal {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.9);
-      z-index: 180;
+      z-index: 190;
+      overflow-y: auto;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -576,7 +670,7 @@
       display: flex;
     }
 
-    /* Unified Ticket Price & Quick Pick Box */
+    /* Unified Ticket Price & Select Numbers Box */
     .unified-picker-box {
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
@@ -608,20 +702,44 @@
       font-size: 20px;
       cursor: pointer;
     }
-    .quick-pick-btn {
+    .select-nums-btn {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       border-radius: 12px;
-      background: var(--gold-dim);
-      border: 1px solid var(--border-gold);
-      color: var(--gold);
-      font-size: 13px;
+      background: linear-gradient(135deg, #ffca28, #e09f00);
+      border: none;
+      color: #090b10;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(245, 180, 0, 0.28);
+      transition: transform 0.1s;
+    }
+    .select-nums-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Inner Number Selection Container (Hidden until button clicked) */
+    .inner-grid-section {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 22px rgba(245, 180, 0, 0.16);
+      animation: fadeInGrid 0.22s ease;
+    }
+    .inner-grid-section.open {
+      display: block;
+    }
+    @keyframes fadeInGrid {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Ticket Grid */
@@ -630,7 +748,7 @@
       justify-content: space-between;
       font-size: 11px;
       margin-bottom: 10px;
-      background: var(--bg-card);
+      background: var(--bg-input);
       padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -652,10 +770,10 @@
       max-height: 290px;
       overflow-y: auto;
       padding: 6px;
-      background: var(--bg-card);
-      border-radius: 14px;
+      background: var(--bg-input);
+      border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .num-btn {
       padding: 10px 2px;
@@ -663,7 +781,7 @@
       font-size: 12px;
       font-weight: 700;
       border: 1px solid var(--border);
-      background: var(--bg-input);
+      background: var(--bg-card);
       color: var(--text-main);
       cursor: pointer;
       text-align: center;
@@ -707,6 +825,16 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .edit-btn {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .del-btn {
       background: var(--red-dim);
       color: var(--red);
@@ -726,14 +854,14 @@
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
       touch-action: manipulation;
     }
     .btn-full:active {
       transform: scale(0.98);
     }
-    .btn-gold { background: var(--gold); color: #090b10; }
-    .btn-green { background: var(--green); color: #090b10; }
+    .btn-gold { background: linear-gradient(135deg, #ffca28, #e09f00); color: #090b10; box-shadow: 0 4px 16px rgba(245, 180, 0, 0.3); }
+    .btn-green { background: var(--green); color: #090b10; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35); }
     .btn-red { background: var(--red); color: #fff; }
     .btn-disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
 
@@ -767,7 +895,7 @@
       border-radius: 12px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 250;
+      z-index: 350;
       box-shadow: 0 8px 20px rgba(0,0,0,0.45);
       display: none;
     }
@@ -776,6 +904,65 @@
 <body>
 
   <div id="toast" class="toast"></div>
+
+  <!-- FIRST-ENTRY GATE: STEP 1 LANGUAGE SELECTION -> STEP 2 SIGN UP -->
+  <div id="signUpGate" class="signup-gate">
+    <div class="signup-card">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="trophy-box" style="width:58px; height:58px; margin:0 auto 12px; border-radius:16px;">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h2 style="font-size:21px; font-weight:800; color:var(--gold);">Getachew Fikadu</h2>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="gateSubtitle">ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa</p>
+      </div>
+
+      <!-- STEP 1: LANGUAGE CHOICE -->
+      <div id="gateStepLang">
+        <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('am')">
+          <span>🇪🇹 አማርኛ (Amharic)</span>
+          <span style="color:var(--gold);">›</span>
+        </button>
+        <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('en')">
+          <span>🌐 English</span>
+          <span style="color:var(--gold);">›</span>
+        </button>
+        <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('om')">
+          <span>🇪🇹 Afaan Oromoo (Oromo)</span>
+          <span style="color:var(--gold);">›</span>
+        </button>
+      </div>
+
+      <!-- STEP 2: SIGN UP FORM (TRANSLATED BY SELECTED LANGUAGE) -->
+      <div id="gateStepForm" class="hidden">
+        <div style="text-align:center; margin-bottom:14px;">
+          <span style="display:inline-block; padding:5px 14px; border-radius:999px; background:var(--gold-dim); border:1px solid var(--border-gold); color:var(--gold); font-size:13px; font-weight:800;" id="gateFormBadge">
+            ተመዝገብ
+          </span>
+        </div>
+
+        <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gateNameLabel">
+          ኦሪጅናል ሙሉ ስም (ስም እና የአባት ስም)
+        </label>
+        <input type="text" id="gateNameInput" class="input-field" placeholder="ምሳሌ: አበበ ከበደ" style="margin-bottom:12px;" />
+
+        <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gatePhoneLabel">
+          ስልክ ቁጥር (09... 10 አሃዝ ብቻ)
+        </label>
+        <input type="tel" id="gatePhoneInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="input-field" placeholder="0912345678" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" style="margin-bottom:6px; letter-spacing:1px; font-weight:700;" />
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;" id="gatePhoneHint">
+          በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ
+        </div>
+
+        <button type="button" class="btn-full btn-gold" id="gateSubmitBtn" onclick="completeSignUpGate()">
+          ተመዝገብ
+        </button>
+
+        <button type="button" style="width:100%; background:none; border:none; color:var(--text-muted); font-size:12px; margin-top:10px; cursor:pointer;" onclick="backToLangChoice()" id="gateChangeLangBtn">
+          🌐 ቋንቋ ቀይር / Change Language
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- FULL SCREEN IMAGE VIEWER FOR RECEIPTS -->
   <div id="receiptLightbox" class="img-lightbox" onclick="closeFullImage()">
@@ -803,11 +990,63 @@
     </div>
   </div>
 
+  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ) -->
+  <div id="editCarModal" class="pin-modal">
+    <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
+      <div class="modal-header">
+        <h3 style="font-size:16px; font-weight:800; color:var(--gold);">⚙️ የመኪና ዕጣ ማስተካከያ (Settings)</h3>
+        <button type="button" class="close-btn" onclick="closeEditCarModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="editCarId" />
+
+      <label for="editCarPhotoFile" class="gallery-picker-box">
+        <div style="font-size:24px; margin-bottom:4px;">🖼️</div>
+        <div style="font-size:12px; font-weight:800; color:var(--gold);">የመኪናውን ፎቶ ከጋለሪ ለመቀየር ይንኩ</div>
+        <input type="file" id="editCarPhotoFile" accept="image/*" style="display:none;" onchange="handleEditCarPhotoPick(this)" />
+        <img id="editCarPhotoPreview" style="width:100%; max-height:140px; object-fit:cover; margin-top:8px; border-radius:10px; border:1px solid var(--border-gold);" />
+      </label>
+
+      <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የመኪናው ስም</label>
+      <input type="text" id="editCarTitle" class="input-field" style="margin-bottom:8px;" />
+
+      <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ሞዴል</label>
+      <input type="text" id="editCarModel" class="input-field" style="margin-bottom:8px;" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የትኬት ዋጋ (Birr)</label>
+          <input type="number" id="editCarPrice" class="input-field" />
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት</label>
+          <input type="number" id="editCarTotal" class="input-field" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የተሸጡ ትኬቶች ብዛት</label>
+          <input type="number" id="editCarSold" class="input-field" />
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የቀረው ቀን (Days)</label>
+          <input type="number" id="editCarDays" class="input-field" placeholder="ምሳሌ: 6" />
+        </div>
+      </div>
+
+      <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ገለጻ (Description)</label>
+      <textarea id="editCarDesc" class="input-field" style="margin-bottom:10px;"></textarea>
+
+      <button type="button" class="btn-full btn-green" onclick="saveEditedCar()">💾 ለውጡን አስቀምጥ</button>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="topbar">
     <div class="brand" id="secretAdminTrigger" title="Getachew Fikadu">
       <div class="trophy-box">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
       </div>
       <div>
         <div class="brand-title">Getachew<br>Fikadu</div>
@@ -815,19 +1054,23 @@
     </div>
 
     <div class="top-actions">
+      <button type="button" class="signup-pill-btn" onclick="handleHeaderSignUpClick()" id="headerSignUpBtn">
+        📝 ተመዝገብ
+      </button>
+
       <select id="langSwitcher" class="lang-select" onchange="changeLang(this.value)">
-        <option value="am">🌐 Amharic</option>
-        <option value="en">🌐 English</option>
-        <option value="om">🌐 Oromo</option>
+        <option value="am">🌐 አማ</option>
+        <option value="en">🌐 EN</option>
+        <option value="om">🌐 OM</option>
       </select>
 
       <button type="button" class="icon-btn" onclick="openNotifications()" title="Notifications">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         <span class="notif-dot" id="notifDot"></span>
       </button>
 
       <button type="button" class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5b400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f5b400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
       </button>
     </div>
   </header>
@@ -859,7 +1102,7 @@
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;" data-i18n="trackSub">የዕጣ ግዢዎችዎን ይከታተሉ</p>
 
       <div class="search-box">
-        <input type="tel" id="ticketSearchPhone" class="input-field" placeholder="ስልክ ቁጥር ያስገቡ (09...)" />
+        <input type="tel" id="ticketSearchPhone" inputmode="numeric" maxlength="10" class="input-field" placeholder="ስልክ ቁጥር ያስገቡ (09...)" />
         <button type="button" class="btn-buy" onclick="searchUserTickets()">🔍 <span data-i18n="search">ፈልግ</span></button>
       </div>
 
@@ -881,29 +1124,40 @@
       <div id="userTicketsList"></div>
     </section>
 
-    <!-- TAB 3: PROFILE -->
+    <!-- TAB 3: PROFILE (LOCKED READ-ONLY — NO EDIT ALLOWED, NO CHANNEL LINK) -->
     <section id="tab-profile" class="section">
       <div class="card" style="padding:20px; text-align:center;">
         <div style="width:68px; height:68px; border-radius:50%; background:var(--gold-dim); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); margin:0 auto 12px;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
-        <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">የተመዘገቡበት አካውንት</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;" data-i18n="registeredAccount">የተመዘገቡበት አካውንት</div>
         <h3 style="font-size:18px; font-weight:800;" id="profNameDisplay">ተጠቃሚ</h3>
         <div style="display:inline-block; margin-top:6px; padding:6px 14px; border-radius:999px; background:var(--bg-input); border:1px solid var(--border-gold); font-size:14px; color:var(--gold); font-weight:800;" id="profPhoneDisplay">
-          ስልክ ቁጥር አልተመዘገበም
+          09...
         </div>
       </div>
 
       <div class="card" style="padding:16px;">
-        <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:8px;">መረጃዎን ያዘምኑ</label>
-        <input type="text" id="regNameInput" class="input-field" placeholder="ሙሉ ስም" style="margin-bottom:8px;" />
-        <input type="tel" id="regPhoneInput" class="input-field" placeholder="ስልክ ቁጥር (09...)" style="margin-bottom:10px;" />
-        <button type="button" class="btn-full btn-gold" onclick="saveUserProfile()">መረጃ አስቀምጥ</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:12px; color:var(--text-muted); font-weight:700;" data-i18n="personalInfoLocked">የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)</span>
+          <span style="font-size:12px; color:var(--gold);">🔒</span>
+        </div>
+
+        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;" data-i18n="fullNameLbl">ሙሉ ስም</label>
+        <div class="input-locked" style="margin-bottom:10px;">
+          <span id="lockedNameBox">-</span>
+          <span style="font-size:11px; color:var(--text-muted);">🔒</span>
+        </div>
+
+        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;" data-i18n="phoneLbl">ስልክ ቁጥር</label>
+        <div class="input-locked">
+          <span id="lockedPhoneBox">-</span>
+          <span style="font-size:11px; color:var(--text-muted);">🔒</span>
+        </div>
       </div>
 
-      <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:26px; line-height:1.7;">
-        © 2026 Getachew Fikadu Jirata. All Rights Reserved.<br>
-        <span style="color:var(--gold); font-weight:700;">Getachew Fikadu Official Raffle Platform</span>
+      <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:26px;">
+        © 2026 Getachew Fikadu Jirata. All Rights Reserved.
       </div>
     </section>
 
@@ -939,7 +1193,7 @@
     </div>
 
     <div class="fs-body">
-      <!-- STEP 1: Car Details + Unified Picker + Grid -->
+      <!-- STEP 1: Car Details + Quantity + Select Numbers Button (Grid Hidden Until Clicked) -->
       <div id="buyStep1">
         <div style="position:relative; height:190px; border-radius:16px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border);">
           <img id="modalCarImg" src="" style="width:100%; height:100%; object-fit:cover;" />
@@ -952,43 +1206,48 @@
           <p style="font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.5;" id="modalCarDesc"></p>
         </div>
 
+        <!-- Unified Price + Quantity Controls + Select Numbers Trigger -->
         <div class="unified-picker-box">
           <div class="qty-row">
             <div>
               <div style="font-size:11px; color:var(--text-muted);">የትኬት ዋጋ (<span id="unitPriceLabel">4,000</span> Birr)</div>
-              <div style="font-size:20px; font-weight:800; color:var(--gold);" id="totalPriceLabel">0 Birr</div>
+              <div style="font-size:20px; font-weight:800; color:var(--gold);" id="totalPriceLabel">4,000 Birr</div>
             </div>
             <div class="qty-controls">
               <button type="button" class="qty-btn" onclick="changeQty(-1)">-</button>
-              <span style="font-size:20px; font-weight:800; min-width:24px; text-align:center;" id="qtyDisplay">0</span>
+              <span style="font-size:20px; font-weight:800; min-width:24px; text-align:center;" id="qtyDisplay">1</span>
               <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
             </div>
           </div>
 
-          <button type="button" class="quick-pick-btn" onclick="quickPickNumbers()">
-            ⚡ ፈጣን ምርጫ (በራሱ ቁጥር ይምረጥ)
+          <button type="button" class="select-nums-btn" onclick="enterInnerNumberPicker()">
+            🎯 የዕጣ ቁጥር ይምረጡ (<span id="pickedStatusBadge">0/1 ተመርጧል</span>)
           </button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:800; color:var(--gold);">የዕድል ቁጥሮችዎን ይምረጡ (ቁጥሩን ሲነኩ ይመረጣል)</span>
+        <!-- Inner Ticket Number Selection Part (HIDDEN until user taps "የዕጣ ቁጥር ይምረጡ") -->
+        <div id="innerGridSection" class="inner-grid-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:13px; font-weight:800; color:var(--gold);">የዕድል ቁጥሮችዎን ይምረጡ (<span id="selectedCountLabel">0</span>/<span id="targetQtyLabel">1</span>)</span>
+            <span style="font-size:11px; color:var(--green); font-weight:700;" id="remainingPickHint">1 ቁጥር ይምረጡ</span>
+          </div>
+
+          <div class="legend-row">
+            <div class="leg-item"><span class="dot" style="background:var(--green);"></span> ተመርጧል</div>
+            <div class="leg-item"><span class="dot" style="background:var(--gold);"></span> ተይዟል (Pending)</div>
+            <div class="leg-item"><span class="dot" style="background:var(--red);"></span> ተሸጧል (Approved)</div>
+            <div class="leg-item"><span class="dot" style="background:#334155;"></span> ይገኛል</div>
+          </div>
+
+          <div class="num-grid" id="ticketNumbersGrid"></div>
+
+          <button type="button" id="btnProceedStep2" class="btn-full btn-disabled" disabled onclick="goToStep2()">
+            1 ቁጥር ይምረጡ
+          </button>
         </div>
-
-        <div class="legend-row">
-          <div class="leg-item"><span class="dot" style="background:var(--green);"></span> ተመርጧል</div>
-          <div class="leg-item"><span class="dot" style="background:var(--gold);"></span> ተይዟል (Pending)</div>
-          <div class="leg-item"><span class="dot" style="background:var(--red);"></span> ተሸጧል (Approved)</div>
-          <div class="leg-item"><span class="dot" style="background:#334155;"></span> ይገኛል</div>
-        </div>
-
-        <div class="num-grid" id="ticketNumbersGrid"></div>
-
-        <button type="button" id="btnProceedStep2" class="btn-full btn-disabled" disabled onclick="goToStep2()">
-          ቢያንስ 1 ቁጥር ይምረጡ
-        </button>
       </div>
 
-      <!-- STEP 2: Full Name & Phone -->
+      <!-- STEP 2: Full Name & Phone (Auto-filled from Sign Up) -->
       <div id="buyStep2" class="hidden">
         <div style="background:var(--bg-card); padding:14px; border-radius:14px; margin-bottom:14px; border:1px solid var(--border-gold);">
           <div style="font-size:12px; color:var(--text-muted);" id="summaryTitle">17 Gech Mekina Ekub</div>
@@ -997,10 +1256,10 @@
         </div>
 
         <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ሙሉ ስም</label>
-        <input type="text" id="buyerName" class="input-field" placeholder="ሙሉ ስምዎን ያስገቡ" style="margin-bottom:12px;" />
+        <input type="text" id="buyerName" class="input-field" placeholder="ሙሉ ስምዎን ያስገቡ" style="margin-bottom:12px;" readonly />
 
         <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ስልክ ቁጥር</label>
-        <input type="tel" id="buyerPhone" class="input-field" placeholder="09..." style="margin-bottom:16px;" />
+        <input type="tel" id="buyerPhone" class="input-field" placeholder="09..." style="margin-bottom:16px;" readonly />
 
         <div style="display:flex; gap:10px;">
           <button type="button" class="btn-full" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main);" onclick="showFsStep(1)">ተመለስ</button>
@@ -1008,7 +1267,7 @@
         </div>
       </div>
 
-      <!-- STEP 3: Bank Details, Screenshot Photo & Sender Phone ONLY (No Transaction ID) -->
+      <!-- STEP 3: Bank Details, Screenshot Photo & Sender Phone -->
       <div id="buyStep3" class="hidden">
         <h4 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--gold);">1. አካውንቱን ኮፒ አድርገው ክፍያ ይፈጽሙ</h4>
         <div id="bankAccountsContainer"></div>
@@ -1016,20 +1275,21 @@
         <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:14px;">
           <h4 style="font-size:14px; font-weight:800; margin-bottom:10px; color:var(--green);">2. ክፍያ ከከፈሉ በኋላ የከፈሉበትን ስክሪንሾት ፎቶ ያስገቡ</h4>
 
-          <div style="border:2px dashed var(--border-gold); border-radius:14px; padding:18px; text-align:center; background:var(--bg-input); cursor:pointer; margin-bottom:12px;" onclick="document.getElementById('receiptFile').click()">
+          <label for="receiptFile" class="gallery-picker-box">
             <div style="font-size:28px; margin-bottom:4px;">📸</div>
-            <div style="font-size:12px; font-weight:700;" id="fileLabel">የክፍያ ስክሪንሾት ፎቶ (Screenshot) እዚህ ይጫኑ</div>
-            <input type="file" id="receiptFile" accept="image/*" class="hidden" onchange="previewReceipt(this)" />
+            <div style="font-size:13px; font-weight:800; color:var(--gold);" id="fileLabel">ከጋለሪ የክፍያ ፎቶ ይምረጡ (Gallery)</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">ፎቶው ቀጥታ ወደ አድሚን እና ወደ ቻናል ይላካል</div>
+            <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="previewReceipt(this)" />
             <img id="receiptPreview" class="hidden" style="max-height:150px; margin:10px auto 0; border-radius:8px;" />
-          </div>
+          </label>
 
-          <label style="font-size:12px; font-weight:700; display:block; margin-bottom:5px;">ብር ያስገቡበት ስልክ ቁጥር</label>
-          <input type="tel" id="senderPhoneInput" class="input-field" placeholder="09..." />
+          <label style="font-size:12px; font-weight:700; display:block; margin-bottom:5px;">ብር ያስገቡበት ስልክ ቁጥር (10 አሃዝ)</label>
+          <input type="tel" id="senderPhoneInput" inputmode="numeric" maxlength="10" class="input-field" placeholder="09..." oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
         </div>
 
         <div style="display:flex; gap:10px; margin-top:14px;">
           <button type="button" class="btn-full" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main);" onclick="showFsStep(2)">ተመለስ</button>
-          <button type="button" class="btn-full btn-green" onclick="submitOrder()">ቀጥልና አረጋግጥ ✓</button>
+          <button type="button" id="btnSubmitOrder" class="btn-full btn-green" onclick="submitOrder()">ቀጥልና አረጋግጥ ✓</button>
         </div>
       </div>
 
@@ -1041,7 +1301,7 @@
         <h3 style="font-size:20px; font-weight:800; margin-bottom:10px; color:var(--green);">ጥያቄው ተልኳል!</h3>
         <p style="font-size:14px; color:var(--text-main); line-height:1.7; margin-bottom:10px;">
           የትዕዛዝ ቁጥርዎ <strong style="color:var(--gold);" id="orderCodeDisplay">#86942</strong> ነው።<br>
-          ጥያቄዎ በአድሚን እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
+          ስክሪንሾቱ ወደ አድሚን እና ቻናል ተልኳል፤ እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
         </p>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:22px;">
           የመረጧቸው ቁጥሮች (<span id="confirmedNumsText" style="color:var(--gold); font-weight:700;"></span>) እስኪጸድቁ በቢጫ ተይዘውልዎታል።
@@ -1070,20 +1330,19 @@
         <button type="button" class="close-btn" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
       </div>
 
-      <!-- Blank 4-Digit Numeric Login Box -->
       <div id="adminLoginBox">
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; text-align:center;">የአድሚን ባለ 4 ዲጂት የይለፍ ቃል ያስገቡ፦</p>
         <input type="password" id="adminPassInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="input-field pin-input" placeholder="" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="margin-bottom:12px;" />
         <button type="button" class="btn-full btn-gold" onclick="verifyAdminPass()">ግባ (Login)</button>
       </div>
 
-      <!-- Admin Dashboard -->
       <div id="adminDashboard" class="hidden">
         <div class="filter-row" style="margin-bottom:12px;">
           <button type="button" class="pill active" onclick="switchAdminTab('orders', this)">📋 ትዕዛዞች</button>
           <button type="button" class="pill" onclick="switchAdminTab('raffles', this)">🚗 መኪናዎች</button>
           <button type="button" class="pill" onclick="switchAdminTab('winners', this)">🏆 አሸናፊ</button>
           <button type="button" class="pill" onclick="switchAdminTab('banks', this)">🏦 ባንኮች</button>
+          <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቴሌግራም</button>
         </div>
 
         <div id="adm-orders"></div>
@@ -1091,9 +1350,17 @@
         <div id="adm-raffles" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
             <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">አዲስ የመኪና ዕጣ ጨምር</h4>
+
+            <label for="newCarPhotoFile" class="gallery-picker-box">
+              <div style="font-size:28px; margin-bottom:4px;">🖼️</div>
+              <div style="font-size:13px; font-weight:800; color:var(--gold);" id="carPhotoLabel">የመኪናውን ፎቶ ከጋለሪ ይምረጡ (Gallery)</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">እዚህ ሲነኩ ቀጥታ ወደ ጋለሪ ወርዶ ያስመርጥዎታል</div>
+              <input type="file" id="newCarPhotoFile" accept="image/*" style="display:none;" onchange="handleCarPhotoPick(this)" />
+              <img id="newCarPhotoPreview" class="hidden" style="width:100%; max-height:150px; object-fit:cover; margin-top:10px; border-radius:10px; border:1px solid var(--border-gold);" />
+            </label>
+
             <input type="text" id="newCarTitle" class="input-field" placeholder="የመኪናው ስም (ምሳሌ: 18 Gech Mekina)" style="margin-bottom:6px;" />
             <input type="text" id="newCarModel" class="input-field" placeholder="ሞዴል (ምሳሌ: 2024 MODEL)" style="margin-bottom:6px;" />
-            <input type="text" id="newCarImg" class="input-field" placeholder="የፎቶ ሊንክ (Image URL)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPrice" class="input-field" placeholder="የአንድ ትኬት ዋጋ (ብር)" style="margin-bottom:6px;" />
             <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140)" style="margin-bottom:6px;" />
             <input type="number" id="newCarDays" class="input-field" placeholder="የሚቆይበት ቀን (ምሳሌ: 7)" style="margin-bottom:6px;" />
@@ -1126,6 +1393,22 @@
           </div>
           <div id="adminBanksEditor"></div>
         </div>
+
+        <div id="adm-telegram" class="hidden">
+          <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
+            <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቻናል ስክሪንሾት መላኪያ</h4>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
+              ተጠቃሚዎች ክፍያ ሲልኩ ስክሪንሾቱ ከነሙሉ መረጃው ቀጥታ ወደ ቻናልዎ እንዲገባ የቦትዎን <strong>Bot Token</strong> እዚህ ያስቀምጡ፦
+            </p>
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል ሊንክ / Username</label>
+            <input type="text" id="tgChannelInput" class="input-field" value="@getachewufikadujirata1" style="margin-bottom:8px;" />
+
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token (ከ @BotFather የተወሰደ)</label>
+            <input type="text" id="tgBotTokenInput" class="input-field" placeholder="ምሳሌ: 7812345678:AAH..." style="margin-bottom:10px;" />
+
+            <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥና አገናኝ</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1133,12 +1416,18 @@
   <script>
     const ADMIN_LOGIN_PASS = "1962";
     const ADMIN_DELETE_PASS = "4616";
-    let pendingDeleteAction = null;
+    const DEFAULT_BOT_TOKEN = "";
+    const DEFAULT_CHANNEL_ID = "@getachewufikadujirata1";
 
+    let pendingDeleteAction = null;
     let currentLang = "am";
     let selectedRaffleId = null;
+    let targetTicketQty = 1;
     let selectedNumbers = [];
+    let isGridOpen = false;
     let uploadedReceiptData = "";
+    let uploadedCarPhotoData = "";
+    let editedCarPhotoData = "";
     let currentFsStep = 1;
 
     const defaultRaffles = [
@@ -1210,25 +1499,302 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v4", defaultRaffles),
-      orders: safeRead("gf_orders_v4", []),
-      banks: safeRead("gf_banks_v4", defaultBanks),
-      winners: safeRead("gf_winners_v4", defaultWinners),
-      profile: safeRead("gf_profile_v4", { name: "", phone: "" })
+      raffles: safeRead("gf_raffles_v8", defaultRaffles),
+      orders: safeRead("gf_orders_v8", []),
+      banks: safeRead("gf_banks_v8", defaultBanks),
+      winners: safeRead("gf_winners_v8", defaultWinners),
+      profile: safeRead("gf_profile_v8", { name: "", phone: "", lang: "" }),
+      telegram: safeRead("gf_tg_v8", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_ID })
     };
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v4", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v4", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v4", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v4", JSON.stringify(db.winners));
-        localStorage.setItem("gf_profile_v4", JSON.stringify(db.profile));
+        localStorage.setItem("gf_raffles_v8", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v8", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v8", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v8", JSON.stringify(db.winners));
+        localStorage.setItem("gf_profile_v8", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v8", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
     // ==========================================
-    // FULL-SCREEN IMAGE VIEWER
+    // INITIAL LANGUAGE CHOICE -> SIGN UP GATE
+    // ==========================================
+    const gateTranslations = {
+      am: {
+        sub: "ለመቀጠል መጀመሪያ ኦሪጅናል መረጃዎን ይመዝገቡ",
+        badge: "📝 ተመዝገብ",
+        nameLbl: "ኦሪጅናል ሙሉ ስም (ስም እና የአባት ስም)",
+        namePh: "ምሳሌ: አበበ ከበደ",
+        phoneLbl: "ስልክ ቁጥር (09... 10 አሃዝ ብቻ)",
+        phoneHint: "በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ",
+        submitBtn: "ተመዝገብ",
+        changeLang: "🌐 ቋንቋ ቀይር"
+      },
+      en: {
+        sub: "Please register with your real full name and phone number",
+        badge: "📝 Sign Up",
+        nameLbl: "Original Full Name (First & Father's Name)",
+        namePh: "e.g. Abebe Kebede",
+        phoneLbl: "Phone Number (09... 10 digits only)",
+        phoneHint: "Enter exactly 10 digits starting with 09 or 07",
+        submitBtn: "Sign Up",
+        changeLang: "🌐 Change Language"
+      },
+      om: {
+        sub: "Itti fufuuf jalqaba maqaa fi lakkoofsa bilbilaa sirrii galmaa'aa",
+        badge: "📝 Galmaa'i",
+        nameLbl: "Maqaa Guutuu (Maqaa fi Maqaa Abbaa)",
+        namePh: "Fakkeenyaaf: Abebe Kebede",
+        phoneLbl: "Lakkoofsa Bilbilaa (09... lakkoofsa 10 qofa)",
+        phoneHint: "Lakkoofsa 10 kan 09 ykn 07 jalqabu galchaa",
+        submitBtn: "Galmaa'i",
+        changeLang: "🌐 Afaan Jijjiiri"
+      }
+    };
+
+    function checkFirstEntrySignUp() {
+      if (db.profile && db.profile.lang) {
+        currentLang = db.profile.lang;
+        document.getElementById("langSwitcher").value = currentLang;
+        changeLang(currentLang);
+      }
+      if (!db.profile || !db.profile.name || !db.profile.phone) {
+        document.getElementById("gateStepLang").classList.remove("hidden");
+        document.getElementById("gateStepForm").classList.add("hidden");
+        document.getElementById("gateSubtitle").textContent = "ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa";
+        document.getElementById("signUpGate").classList.add("open");
+      } else {
+        updateHeaderSignUpBadge();
+      }
+    }
+
+    function selectInitialLanguage(lang) {
+      currentLang = lang;
+      document.getElementById("langSwitcher").value = lang;
+      changeLang(lang);
+
+      const gt = gateTranslations[lang] || gateTranslations.am;
+      document.getElementById("gateSubtitle").textContent = gt.sub;
+      document.getElementById("gateFormBadge").textContent = gt.badge;
+      document.getElementById("gateNameLabel").textContent = gt.nameLbl;
+      document.getElementById("gateNameInput").placeholder = gt.namePh;
+      document.getElementById("gatePhoneLabel").textContent = gt.phoneLbl;
+      document.getElementById("gatePhoneHint").textContent = gt.phoneHint;
+      document.getElementById("gateSubmitBtn").textContent = gt.submitBtn;
+      document.getElementById("gateChangeLangBtn").textContent = gt.changeLang;
+
+      document.getElementById("gateStepLang").classList.add("hidden");
+      document.getElementById("gateStepForm").classList.remove("hidden");
+    }
+
+    function backToLangChoice() {
+      document.getElementById("gateStepForm").classList.add("hidden");
+      document.getElementById("gateStepLang").classList.remove("hidden");
+      document.getElementById("gateSubtitle").textContent = "ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa";
+    }
+
+    function handleHeaderSignUpClick() {
+      if (db.profile && db.profile.name && db.profile.phone) {
+        // Already registered: take user to locked profile view
+        const profBtn = document.querySelectorAll(".nav-item")[2];
+        switchTab("profile", profBtn);
+        showToast("🔒 አስቀድመው ተመዝግበዋል (ስምና ስልክ መቀየር አይቻልም)");
+      } else {
+        checkFirstEntrySignUp();
+      }
+    }
+
+    function completeSignUpGate() {
+      const name = document.getElementById("gateNameInput").value.trim().replace(/\s+/g, " ");
+      const phone = document.getElementById("gatePhoneInput").value.trim();
+
+      // Enforce real full name (at least 2 words, no fake repeated chars)
+      const nameParts = name.split(" ").filter(p => p.length >= 2);
+      if (nameParts.length < 2) {
+        showToast(
+          currentLang === "en" ? "Please enter your real First and Father's name!" :
+          currentLang === "om" ? "Maaloo maqaa keessanii fi maqaa abbaa guutuu galchaa!" :
+          "እባክዎ ኦሪጅናል ሙሉ ስምዎን (ስም እና የአባት ስም) ያስገቡ!"
+        );
+        return;
+      }
+
+      // Enforce strict 10-digit Ethiopian mobile number starting with 09 or 07
+      if (!/^0[79]\d{8}$/.test(phone)) {
+        showToast(
+          currentLang === "en" ? "Phone must be 10 digits starting with 09 or 07!" :
+          currentLang === "om" ? "Lakkoofsi bilbilaa 09 ykn 07 jalqabee lakkoofsa 10 ta'uu qaba!" :
+          "ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!"
+        );
+        return;
+      }
+
+      db.profile = { name, phone, lang: currentLang };
+      saveDB();
+      document.getElementById("signUpGate").classList.remove("open");
+      updateHeaderSignUpBadge();
+      renderProfile();
+      showToast(
+        currentLang === "en" ? `✅ Welcome ${name}!` :
+        currentLang === "om" ? `✅ Baga nagaan dhuftan ${name}!` :
+        `✅ እንኳን ደህና መጡ ${name}! በተሳካ ሁኔታ ተመዝግበዋል።`
+      );
+    }
+
+    function updateHeaderSignUpBadge() {
+      const btn = document.getElementById("headerSignUpBtn");
+      if (db.profile && db.profile.name) {
+        const shortName = db.profile.name.split(" ")[0];
+        btn.textContent = `👤 ${shortName}`;
+      } else {
+        btn.textContent = currentLang === "en" ? "📝 Sign Up" : currentLang === "om" ? "📝 Galmaa'i" : "📝 ተመዝገብ";
+      }
+    }
+
+    // ==========================================
+    // DIRECT TELEGRAM CHANNEL FORWARDER (@getachewufikadujirata1)
+    // ==========================================
+    async function forwardReceiptToTelegramChannel(order, dataUrl) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_ID;
+      if (chatId.includes("t.me/")) {
+        chatId = "@" + chatId.split("t.me/")[1].replace("/", "").trim();
+      }
+      if (!token) return;
+
+      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
+      const caption =
+        `🧾 አዲስ የክፍያ ማረጋገጫ (New Receipt)\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `🆔 ትዕዛዝ: #${order.id}\n` +
+        `🚗 ዕጣ: ${order.raffleTitle}\n` +
+        `👤 ስም: ${order.name}\n` +
+        `📞 ስልክ: ${order.phone}\n` +
+        `📲 ብር የተላከበት ስልክ: ${order.senderPhone}\n` +
+        `🎟️ ቁጥሮች: ${numsStr}\n` +
+        `💰 ጠቅላላ ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
+        `🕒 ሰዓት: ${order.createdAt}`;
+
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const formData = new FormData();
+        formData.append("chat_id", chatId);
+        formData.append("photo", blob, `receipt_${order.id}.jpg`);
+        formData.append("caption", caption);
+
+        await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+          method: "POST",
+          body: formData
+        });
+      } catch (err) {}
+    }
+
+    function saveTelegramConfig() {
+      const ch = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_ID;
+      const tk = document.getElementById("tgBotTokenInput").value.trim();
+      db.telegram = { channel: ch, token: tk };
+      saveDB();
+      showToast("✅ የቴሌግራም ቻናል ማገናኛ ተቀምጧል!");
+    }
+
+    function compressImageFile(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCarPhotoPick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      compressImageFile(file, 900, (dataUrl) => {
+        uploadedCarPhotoData = dataUrl;
+        const prev = document.getElementById("newCarPhotoPreview");
+        prev.src = uploadedCarPhotoData;
+        prev.classList.remove("hidden");
+        document.getElementById("carPhotoLabel").textContent = "✅ የመኪናው ፎቶ ተመርጧል (ሌላ ለመቀየር ይንኩ)";
+      });
+    }
+
+    // ==========================================
+    // EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ)
+    // ==========================================
+    function openEditCarModal(id) {
+      const r = db.raffles.find(x => x.id === id);
+      if (!r) return;
+      editedCarPhotoData = r.image;
+      document.getElementById("editCarId").value = r.id;
+      document.getElementById("editCarPhotoPreview").src = r.image;
+      document.getElementById("editCarTitle").value = r.title;
+      document.getElementById("editCarModel").value = r.model;
+      document.getElementById("editCarPrice").value = r.price;
+      document.getElementById("editCarTotal").value = r.totalTickets;
+      document.getElementById("editCarSold").value = r.manualSoldOffset || 0;
+      const remDays = Math.max(0, Math.round((r.endTime - Date.now()) / 86400000));
+      document.getElementById("editCarDays").value = remDays;
+      document.getElementById("editCarDesc").value = r.desc || "";
+      document.getElementById("editCarModal").classList.add("open");
+    }
+
+    function closeEditCarModal() {
+      document.getElementById("editCarModal").classList.remove("open");
+    }
+
+    function handleEditCarPhotoPick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      compressImageFile(file, 900, (dataUrl) => {
+        editedCarPhotoData = dataUrl;
+        document.getElementById("editCarPhotoPreview").src = editedCarPhotoData;
+        showToast("✅ አዲስ ፎቶ ተመርጧል!");
+      });
+    }
+
+    function saveEditedCar() {
+      const id = document.getElementById("editCarId").value;
+      const r = db.raffles.find(x => x.id === id);
+      if (!r) return;
+
+      r.image = editedCarPhotoData || r.image;
+      r.title = document.getElementById("editCarTitle").value.trim() || r.title;
+      r.model = document.getElementById("editCarModel").value.trim() || r.model;
+      r.price = Number(document.getElementById("editCarPrice").value) || r.price;
+      r.totalTickets = Number(document.getElementById("editCarTotal").value) || r.totalTickets;
+      r.manualSoldOffset = Number(document.getElementById("editCarSold").value);
+      const newDays = Number(document.getElementById("editCarDays").value);
+      if (!isNaN(newDays) && newDays >= 0) {
+        r.endTime = Date.now() + (newDays * 86400 * 1000);
+      }
+      r.desc = document.getElementById("editCarDesc").value.trim();
+
+      saveDB();
+      closeEditCarModal();
+      renderAdminRaffles();
+      renderHome();
+      showToast("✅ የመኪናው መረጃ በትክክል ተስተካክሏል!");
+    }
+
+    // ==========================================
+    // FULL-SCREEN IMAGE VIEWER & DELETE PIN (4616)
     // ==========================================
     function openFullImage(src) {
       if (!src) return;
@@ -1240,9 +1806,6 @@
       document.getElementById("receiptLightbox").classList.remove("open");
     }
 
-    // ==========================================
-    // PASSWORD-PROTECTED DELETE SYSTEM (4616)
-    // ==========================================
     function requestDelete(label, actionFn) {
       pendingDeleteAction = actionFn;
       document.getElementById("deleteTargetLabel").textContent = `«${label}» ለመደለት ባለ 4 ዲጂት ፓስወርድ ያስገቡ፦`;
@@ -1294,6 +1857,8 @@
       if (document.getElementById("adminPassInput").value === ADMIN_LOGIN_PASS) {
         document.getElementById("adminLoginBox").classList.add("hidden");
         document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("tgChannelInput").value = db.telegram.channel || DEFAULT_CHANNEL_ID;
+        document.getElementById("tgBotTokenInput").value = db.telegram.token || "";
         renderAdminOrders();
         renderAdminRaffles();
         renderAdminWinners();
@@ -1309,30 +1874,44 @@
         activeLotteries: "በመካሄድ ላይ ያሉ ዕጣዎች",
         myTicketsTitle: "ቲኬቶች", trackSub: "የዕጣ ግዢዎችዎን ይከታተሉ",
         search: "ፈልግ", navHome: "Home", navTickets: "ቲኬቶች", navProfile: "መግለጫ",
-        buyTicket: "ትኬት ይግዙ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች"
+        buyTicket: "ትኬት ይግዙ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች",
+        registeredAccount: "የተመዘገቡበት አካውንት",
+        personalInfoLocked: "የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)",
+        fullNameLbl: "ሙሉ ስም", phoneLbl: "ስልክ ቁጥር"
       },
       en: {
         all: "All", popular: "Popular", new: "New",
         activeLotteries: "Active Lotteries",
         myTicketsTitle: "Tickets", trackSub: "Track your lottery purchases",
         search: "Search", navHome: "Home", navTickets: "Tickets", navProfile: "Profile",
-        buyTicket: "Buy Ticket", sold: "sold", filled: "filled", price: "Ticket Price", participants: "Participants"
+        buyTicket: "Buy Ticket", sold: "sold", filled: "filled", price: "Ticket Price", participants: "Participants",
+        registeredAccount: "Registered Account",
+        personalInfoLocked: "Personal Info (Locked • Cannot Edit)",
+        fullNameLbl: "Full Name", phoneLbl: "Phone Number"
       },
       om: {
         all: "Hunda", popular: "Jaallatamaa", new: "Haaraa",
         activeLotteries: "Carraawwan Adeemsa Irra Jiran",
         myTicketsTitle: "Tikeetota", trackSub: "Bittaa tikeetii keessan hordofaa",
         search: "Barbaadi", navHome: "Home", navTickets: "Tikeetota", navProfile: "Ibsa",
-        buyTicket: "Tikeetii Bitaa", sold: "gurgurame", filled: "guutame", price: "Gatii Tikeetii", participants: "Hirmaattota"
+        buyTicket: "Tikeetii Bitaa", sold: "gurgurame", filled: "guutame", price: "Gatii Tikeetii", participants: "Hirmaattota",
+        registeredAccount: "Akkaawuntii Galmaa'e",
+        personalInfoLocked: "Odeeffannoo Dhuunfaa (Cufameera • Jijjiiruun Hin Danda'amu)",
+        fullNameLbl: "Maqaa Guutuu", phoneLbl: "Lakkoofsa Bilbilaa"
       }
     };
 
     function changeLang(lang) {
       currentLang = lang;
+      if (db.profile) {
+        db.profile.lang = lang;
+        saveDB();
+      }
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         if (i18n[lang][key]) el.textContent = i18n[lang][key];
       });
+      updateHeaderSignUpBadge();
       renderHome();
     }
 
@@ -1460,13 +2039,15 @@
     }, 1000);
 
     // ==========================================
-    // FAST FULL-SCREEN BUY FLOW
+    // STRICT HIDDEN-UNTIL-CLICKED NUMBER PICKER FLOW
     // ==========================================
     function openBuyFullScreen(raffleId) {
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
+      targetTicketQty = 1;
       selectedNumbers = [];
+      isGridOpen = false;
       uploadedReceiptData = "";
 
       document.getElementById("modalRaffleName").textContent = r.title;
@@ -1476,11 +2057,13 @@
       document.getElementById("modalCarDesc").textContent = r.desc || "";
       document.getElementById("unitPriceLabel").textContent = r.price.toLocaleString();
       document.getElementById("receiptPreview").classList.add("hidden");
-      document.getElementById("fileLabel").textContent = "የክፍያ ስክሪንሾት ፎቶ (Screenshot) እዚህ ይጫኑ";
+      document.getElementById("fileLabel").textContent = "ከጋለሪ የክፍያ ፎቶ ይምረጡ (Gallery)";
+
+      // Keep inner number grid hidden until user taps "🎯 የዕጣ ቁጥር ይምረጡ"
+      document.getElementById("innerGridSection").classList.remove("open");
 
       showFsStep(1);
       syncSelectionUI();
-      renderNumberGrid();
       const fs = document.getElementById("buyFullScreen");
       fs.classList.add("open");
       fs.scrollTop = 0;
@@ -1510,12 +2093,37 @@
       renderHome();
     }
 
+    // Only opens and reveals the inner ticket numbers when clicked!
+    function enterInnerNumberPicker() {
+      isGridOpen = true;
+      renderNumberGrid();
+      const gridBox = document.getElementById("innerGridSection");
+      gridBox.classList.add("open");
+      setTimeout(() => {
+        gridBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function changeQty(delta) {
+      targetTicketQty = Math.max(1, Math.min(10, targetTicketQty + delta));
+      if (selectedNumbers.length > targetTicketQty) {
+        selectedNumbers = selectedNumbers.slice(0, targetTicketQty);
+      }
+      syncSelectionUI();
+      if (isGridOpen) renderNumberGrid();
+    }
+
     function toggleNumber(num) {
+      if (!isGridOpen) return;
       if (selectedNumbers.includes(num)) {
         selectedNumbers = selectedNumbers.filter(n => n !== num);
       } else {
-        if (selectedNumbers.length >= 10) {
-          showToast("በአንድ ጊዜ እስከ 10 ቁጥር ብቻ መምረጥ ይችላሉ!");
+        if (selectedNumbers.length >= targetTicketQty) {
+          showToast(
+            targetTicketQty === 1
+              ? "1 ትኬት ብቻ ስለመረጡ 1 ቁጥር ብቻ ይምረጡ (ተጨማሪ ከፈለጉ + ይንኩ)"
+              : `${targetTicketQty} ትኬቶች ስለመረጡ ${targetTicketQty} ቁጥሮች ብቻ መምረጥ ይችላሉ!`
+          );
           return;
         }
         selectedNumbers.push(num);
@@ -1524,63 +2132,32 @@
       renderNumberGrid();
     }
 
-    function changeQty(delta) {
-      if (delta < 0 && selectedNumbers.length > 0) {
-        selectedNumbers.pop();
-        syncSelectionUI();
-        renderNumberGrid();
-      } else if (delta > 0) {
-        quickAddOne();
-      }
-    }
-
-    function quickAddOne() {
-      const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const { pending, sold } = getTakenNumbers(r.id);
-      const maxShow = Math.min(r.totalTickets, 140);
-      const avail = [];
-      for (let i = 1; i <= maxShow; i++) {
-        if (!pending.has(i) && !sold.has(i) && !selectedNumbers.includes(i)) avail.push(i);
-      }
-      if (avail.length === 0) return showToast("ተጨማሪ ነጻ ቁጥር የለም!");
-      selectedNumbers.push(avail[Math.floor(Math.random() * avail.length)]);
-      syncSelectionUI();
-      renderNumberGrid();
-    }
-
-    function quickPickNumbers() {
-      const count = selectedNumbers.length > 0 ? selectedNumbers.length : 1;
-      const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const { pending, sold } = getTakenNumbers(r.id);
-      const maxShow = Math.min(r.totalTickets, 140);
-      const avail = [];
-      for (let i = 1; i <= maxShow; i++) {
-        if (!pending.has(i) && !sold.has(i)) avail.push(i);
-      }
-      selectedNumbers = [];
-      while (selectedNumbers.length < count && avail.length > 0) {
-        const idx = Math.floor(Math.random() * avail.length);
-        selectedNumbers.push(avail.splice(idx, 1)[0]);
-      }
-      syncSelectionUI();
-      renderNumberGrid();
-    }
-
     function syncSelectionUI() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const qty = selectedNumbers.length;
-      document.getElementById("qtyDisplay").textContent = qty;
-      document.getElementById("totalPriceLabel").textContent = `${(r.price * qty).toLocaleString()} Birr`;
+      const picked = selectedNumbers.length;
+      const remaining = targetTicketQty - picked;
 
+      document.getElementById("qtyDisplay").textContent = targetTicketQty;
+      document.getElementById("totalPriceLabel").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
+      document.getElementById("pickedStatusBadge").textContent = `${picked}/${targetTicketQty} ተመርጧል`;
+      document.getElementById("selectedCountLabel").textContent = picked;
+      document.getElementById("targetQtyLabel").textContent = targetTicketQty;
+
+      const hintEl = document.getElementById("remainingPickHint");
       const btn = document.getElementById("btnProceedStep2");
-      if (qty > 0) {
+
+      if (picked === targetTicketQty) {
+        hintEl.textContent = "✅ ሙሉ በሙሉ ተመርጧል";
+        hintEl.style.color = "var(--green)";
         btn.disabled = false;
         btn.className = "btn-full btn-green";
         btn.textContent = `ጨርስ (${selectedNumbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')})`;
       } else {
+        hintEl.textContent = `ገና ${remaining} ቁጥር ይምረጡ`;
+        hintEl.style.color = "var(--gold)";
         btn.disabled = true;
         btn.className = "btn-full btn-disabled";
-        btn.textContent = "ቢያንስ 1 ቁጥር ይምረጡ";
+        btn.textContent = `ጨርስ (${picked}/${targetTicketQty} ተመርጧል • ${remaining} ይቀራል)`;
       }
     }
 
@@ -1618,36 +2195,27 @@
     }
 
     function goToStep2() {
-      if (selectedNumbers.length === 0) return;
+      if (selectedNumbers.length !== targetTicketQty) {
+        showToast(`እባክዎ መጀመሪያ ${targetTicketQty} ቁጥሮችን ይምረጡ!`);
+        return;
+      }
       const r = db.raffles.find(x => x.id === selectedRaffleId);
-      document.getElementById("summaryTitle").textContent = `${r.title} (${selectedNumbers.length} ትኬቶች)`;
-      document.getElementById("summaryAmount").textContent = `${(r.price * selectedNumbers.length).toLocaleString()} Birr`;
+      document.getElementById("summaryTitle").textContent = `${r.title} (${targetTicketQty} ትኬቶች)`;
+      document.getElementById("summaryAmount").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
       document.getElementById("summaryNumbers").textContent = selectedNumbers.map(n => `#${String(n).padStart(3, "0")}`).join("  ");
 
-      if (db.profile && db.profile.name && !document.getElementById("buyerName").value) {
-        document.getElementById("buyerName").value = db.profile.name;
-      }
-      if (db.profile && db.profile.phone && !document.getElementById("buyerPhone").value) {
-        document.getElementById("buyerPhone").value = db.profile.phone;
-      }
+      document.getElementById("buyerName").value = (db.profile && db.profile.name) || "";
+      document.getElementById("buyerPhone").value = (db.profile && db.profile.phone) || "";
 
       showFsStep(2);
     }
 
     function goToStep3() {
-      const nameInput = document.getElementById("buyerName");
-      const phoneInput = document.getElementById("buyerPhone");
-      const name = nameInput ? nameInput.value.trim() : "";
-      const phone = phoneInput ? phoneInput.value.trim() : "";
+      const name = document.getElementById("buyerName").value.trim();
+      const phone = document.getElementById("buyerPhone").value.trim();
 
-      if (!name) {
-        showToast("እባክዎ መጀመሪያ ሙሉ ስምዎን ያስገቡ!");
-        if (nameInput) nameInput.focus();
-        return;
-      }
-      if (phone.length < 9) {
-        showToast("እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (09...)!");
-        if (phoneInput) phoneInput.focus();
+      if (!name || !/^0[79]\d{8}$/.test(phone)) {
+        showToast("እባክዎ መጀመሪያ በትክክል ይመዝገቡ!");
         return;
       }
 
@@ -1667,36 +2235,35 @@
       if (senderEl) senderEl.value = phone;
 
       showFsStep(3);
-
-      db.profile = { name, phone };
-      saveDB();
     }
 
     function previewReceipt(input) {
-      const file = input.files[0];
+      const file = input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        uploadedReceiptData = e.target.result;
+      compressImageFile(file, 900, (dataUrl) => {
+        uploadedReceiptData = dataUrl;
         const img = document.getElementById("receiptPreview");
         img.src = uploadedReceiptData;
         img.classList.remove("hidden");
-        document.getElementById("fileLabel").textContent = "✅ የክፍያ ስክሪንሾት ፎቶ ተመርጧል";
-      };
-      reader.readAsDataURL(file);
+        document.getElementById("fileLabel").textContent = "✅ የክፍያ ፎቶ ተመርጧል (ለመቀየር ይንኩ)";
+      });
     }
 
-    function submitOrder() {
+    async function submitOrder() {
       const senderPhone = document.getElementById("senderPhoneInput").value.trim();
 
       if (!uploadedReceiptData) {
-        showToast("እባክዎ መጀመሪያ የከፈሉበትን ስክሪንሾት ፎቶ ያስገቡ!");
+        showToast("እባክዎ መጀመሪያ ከጋለሪ የክፍያ ፎቶ ይምረጡ!");
         return;
       }
-      if (senderPhone.length < 9) {
-        showToast("እባክዎ ብር ያስገቡበትን ስልክ ቁጥር ያስገቡ!");
+      if (!/^0[79]\d{8}$/.test(senderPhone)) {
+        showToast("እባክዎ ብር ያስገቡበትን 10 አሃዝ ስልክ ቁጥር ያስገቡ (09...)!");
         return;
       }
+
+      const btn = document.getElementById("btnSubmitOrder");
+      btn.disabled = true;
+      btn.textContent = "በመላክ ላይ...";
 
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const orderId = Math.floor(10000 + Math.random() * 90000);
@@ -1719,19 +2286,24 @@
       db.orders.unshift(newOrder);
       saveDB();
 
+      await forwardReceiptToTelegramChannel(newOrder, uploadedReceiptData);
+
+      btn.disabled = false;
+      btn.textContent = "ቀጥልና አረጋግጥ ✓";
+
       document.getElementById("orderCodeDisplay").textContent = `#${orderId}`;
       document.getElementById("confirmedNumsText").textContent = numsFormatted;
       showFsStep(4);
     }
 
     // ==========================================
-    // TICKETS TRACKER & PROFILE
+    // TICKETS TRACKER & LOCKED PROFILE
     // ==========================================
     function switchTab(tab, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById(`tab-${tab}`).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
 
       if (tab === "tickets") {
         if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone;
@@ -1791,19 +2363,12 @@
     }
 
     function renderProfile() {
-      document.getElementById("profNameDisplay").textContent = db.profile.name || "ተጠቃሚ";
-      document.getElementById("profPhoneDisplay").textContent = db.profile.phone || "ስልክ ቁጥር አልተመዘገበም";
-      document.getElementById("regNameInput").value = db.profile.name || "";
-      document.getElementById("regPhoneInput").value = db.profile.phone || "";
-    }
-
-    function saveUserProfile() {
-      const name = document.getElementById("regNameInput").value.trim();
-      const phone = document.getElementById("regPhoneInput").value.trim();
-      db.profile = { name, phone };
-      saveDB();
-      renderProfile();
-      showToast("✅ መረጃዎ በትክክል ተቀምጧል!");
+      const nm = db.profile.name || "ተጠቃሚ";
+      const ph = db.profile.phone || "አልተመዘገበም";
+      document.getElementById("profNameDisplay").textContent = nm;
+      document.getElementById("profPhoneDisplay").textContent = ph;
+      document.getElementById("lockedNameBox").textContent = nm;
+      document.getElementById("lockedPhoneBox").textContent = ph;
     }
 
     function openNotifications() {
@@ -1825,12 +2390,12 @@
     }
 
     // ==========================================
-    // ADMIN CONTROLS (WITH 4616 DELETE PROTECTION)
+    // ADMIN CONTROLS (WITH ⚙️ CAR SETTINGS & 4616 DELETE)
     // ==========================================
     function switchAdminTab(tab, btn) {
       document.querySelectorAll("#adminDashboard .pill").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
-      ["orders", "raffles", "winners", "banks"].forEach(t => {
+      ["orders", "raffles", "winners", "banks", "telegram"].forEach(t => {
         document.getElementById(`adm-${t}`).classList.add("hidden");
       });
       document.getElementById(`adm-${tab}`).classList.remove("hidden");
@@ -1901,12 +2466,17 @@
     function addNewRaffle() {
       const title = document.getElementById("newCarTitle").value.trim();
       const model = document.getElementById("newCarModel").value.trim();
-      const image = document.getElementById("newCarImg").value.trim() || "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80";
       const price = Number(document.getElementById("newCarPrice").value) || 4000;
       const totalTickets = Number(document.getElementById("newCarTotal").value) || 140;
       const days = Number(document.getElementById("newCarDays").value) || 7;
       const desc = document.getElementById("newCarDesc").value.trim();
-      if (!title) return showToast("የመኪናውን ስም ያስገቡ!");
+
+      if (!uploadedCarPhotoData) {
+        return showToast("እባክዎ መጀመሪያ የመኪናውን ፎቶ ከጋለሪ ይምረጡ!");
+      }
+      if (!title) {
+        return showToast("የመኪናውን ስም ያስገቡ!");
+      }
 
       db.raffles.push({
         id: "r_" + Date.now(),
@@ -1915,26 +2485,44 @@
         title,
         model: model || "NEW MODEL",
         desc,
-        image,
+        image: uploadedCarPhotoData,
         price,
         totalTickets,
         manualSoldOffset: Math.ceil(totalTickets * 0.52),
         endTime: Date.now() + (days * 86400 * 1000)
       });
       saveDB();
+
+      uploadedCarPhotoData = "";
+      document.getElementById("newCarPhotoFile").value = "";
+      document.getElementById("newCarPhotoPreview").classList.add("hidden");
+      document.getElementById("carPhotoLabel").textContent = "የመኪናውን ፎቶ ከጋለሪ ይምረጡ (Gallery)";
+      document.getElementById("newCarTitle").value = "";
+      document.getElementById("newCarModel").value = "";
+      document.getElementById("newCarPrice").value = "";
+      document.getElementById("newCarTotal").value = "";
+      document.getElementById("newCarDays").value = "";
+      document.getElementById("newCarDesc").value = "";
+
       renderAdminRaffles();
       renderHome();
-      showToast("✅ አዲስ መኪና ተጨምሯል!");
+      showToast("✅ አዲስ መኪና ከነፎቶው ተመዝግቧል!");
     }
 
     function renderAdminRaffles() {
       document.getElementById("adminRafflesList").innerHTML = db.raffles.map(r => `
-        <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong>${r.title}</strong>
-            <div style="font-size:11px; color:var(--text-muted);">${r.price} Birr • Sold: ${r.manualSoldOffset}/${r.totalTickets}</div>
+        <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <img src="${r.image}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+            <div style="overflow:hidden;">
+              <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.title}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">${r.price} Birr • Sold: ${r.manualSoldOffset}/${r.totalTickets}</div>
+            </div>
           </div>
-          <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️ አጥፋ</button>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="edit-btn" onclick="openEditCarModal('${r.id}')" title="Settings">⚙️ አስተካክል</button>
+            <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️</button>
+          </div>
         </div>
       `).join("");
     }
@@ -2043,57 +2631,10 @@
       setTimeout(() => { t.style.display = "none"; }, 2600);
     }
 
+    // Boot
     renderHome();
     renderProfile();
+    checkFirstEntrySignUp();
   </script>
-
-  <!-- =====================================================================
-       PYTHON (FLASK) BACKEND SERVER CODE (Save as `app.py` if needed)
-       ---------------------------------------------------------------------
-       from flask import Flask, request, jsonify, send_file
-       import json, os
-
-       app = Flask(__name__)
-       DATA_FILE = "data.json"
-
-       def load_data():
-           if not os.path.exists(DATA_FILE):
-               return {"orders": [], "winners": []}
-           with open(DATA_FILE, "r", encoding="utf-8") as f:
-               return json.load(f)
-
-       def save_data(data):
-           with open(DATA_FILE, "w", encoding="utf-8") as f:
-               json.dump(data, f, ensure_ascii=False, indent=2)
-
-       @app.route("/")
-       def index():
-           return send_file("index.html")
-
-       @app.route("/api/orders", methods=["GET", "POST"])
-       def orders():
-           data = load_data()
-           if request.method == "POST":
-               order = request.json
-               data["orders"].insert(0, order)
-               save_data(data)
-               return jsonify({"ok": True, "order": order})
-           return jsonify(data["orders"])
-
-       @app.route("/api/admin/decide", methods=["POST"])
-       def decide():
-           body = request.json
-           if body.get("password") != "1962":
-               return jsonify({"ok": False, "error": "Unauthorized"}), 401
-           data = load_data()
-           for o in data["orders"]:
-               if o["id"] == body.get("orderId"):
-                   o["status"] = body.get("status")
-           save_data(data)
-           return jsonify({"ok": True})
-
-       if __name__ == "__main__":
-           app.run(host="0.0.0.0", port=5000)
-  ===================================================================== -->
 </body>
 </html>
