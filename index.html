@@ -1224,7 +1224,6 @@
           <span style="font-size:11px; color:var(--text-muted);">🔒</span>
         </div>
 
-        <!-- LOGOUT BUTTON -->
         <button type="button" class="btn-full btn-red" onclick="logoutUser()">
           🚪 ውጣ (Logout)
         </button>
@@ -1413,7 +1412,12 @@
           <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቦትና ቻናል</button>
         </div>
 
-        <div id="adm-orders"></div>
+        <div id="adm-orders">
+          <button type="button" class="btn-full btn-gold" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="syncIncomingOrdersFromTelegram()">
+            🔄 አዳዲስ የሰዎች ትዕዛዞችንና ስክሪንሾቶችን አምጣ (Sync)
+          </button>
+          <div id="adminOrdersList"></div>
+        </div>
 
         <div id="adm-raffles" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
@@ -1584,13 +1588,13 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v14", defaultRaffles),
-      orders: safeRead("gf_orders_v14", []),
-      banks: safeRead("gf_banks_v14", defaultBanks),
-      winners: safeRead("gf_winners_v14", defaultWinners),
-      usersRegistry: safeRead("gf_users_v14", []),
-      profile: safeRead("gf_profile_v14", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v14", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
+      raffles: safeRead("gf_raffles_v15", defaultRaffles),
+      orders: safeRead("gf_orders_v15", []),
+      banks: safeRead("gf_banks_v15", defaultBanks),
+      winners: safeRead("gf_winners_v15", defaultWinners),
+      usersRegistry: safeRead("gf_users_v15", []),
+      profile: safeRead("gf_profile_v15", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v15", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
     };
 
     if (!db.telegram.token) db.telegram.token = DEFAULT_BOT_TOKEN;
@@ -1598,22 +1602,25 @@
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v14", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v14", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v14", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v14", JSON.stringify(db.winners));
-        localStorage.setItem("gf_users_v14", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_profile_v14", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v14", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v15", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v15", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v15", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v15", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v15", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_profile_v15", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v15", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
     // ==========================================
-    // ONLINE CLOUD SYNC VIA TELEGRAM CHANNEL UPDATES
+    // ONLINE CLOUD SYNC (ADMIN <-> ALL USERS VIA TELEGRAM CHANNEL)
     // ==========================================
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_USERNAME;
+      if (chatId.includes("t.me/")) chatId = "@" + chatId.split("t.me/")[1].replace(/\//g, "").trim();
       if (!token) return;
+
       try {
         const lightState = {
           ts: Date.now(),
@@ -1635,7 +1642,7 @@
         };
         const blob = new Blob([JSON.stringify(lightState)], { type: "application/json" });
         const fd = new FormData();
-        fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
+        fd.append("chat_id", chatId);
         fd.append("document", blob, "gf_state.json");
         fd.append("caption", "#GF_STATE_SYNC");
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd });
@@ -1645,7 +1652,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              chat_id: DEFAULT_CHANNEL_USERNAME,
+              chat_id: chatId,
               message_id: data.result.message_id,
               disable_notification: true
             })
@@ -1656,9 +1663,12 @@
 
     async function pullOnlineStateFromChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_USERNAME;
+      if (chatId.includes("t.me/")) chatId = "@" + chatId.split("t.me/")[1].replace(/\//g, "").trim();
       if (!token) return;
+
       try {
-        const chatResp = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(DEFAULT_CHANNEL_USERNAME)}`);
+        const chatResp = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(chatId)}`);
         const chatJson = await chatResp.json();
         const pinned = chatJson && chatJson.ok && chatJson.result && chatJson.result.pinned_message;
         if (pinned && pinned.document && pinned.caption && pinned.caption.includes("#GF_STATE_SYNC")) {
@@ -1676,9 +1686,9 @@
               }));
               if (Array.isArray(remote.banks)) db.banks = remote.banks;
               if (Array.isArray(remote.winners)) db.winners = remote.winners;
-              localStorage.setItem("gf_raffles_v14", JSON.stringify(db.raffles));
-              localStorage.setItem("gf_banks_v14", JSON.stringify(db.banks));
-              localStorage.setItem("gf_winners_v14", JSON.stringify(db.winners));
+              localStorage.setItem("gf_raffles_v15", JSON.stringify(db.raffles));
+              localStorage.setItem("gf_banks_v15", JSON.stringify(db.banks));
+              localStorage.setItem("gf_winners_v15", JSON.stringify(db.winners));
               renderHome();
             }
           }
@@ -1686,8 +1696,74 @@
       } catch (e) {}
     }
 
+    // Pull other users' orders posted into Telegram Channel so Admin sees EVERY user's screenshot & order
+    async function syncIncomingOrdersFromTelegram() {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token) return;
+      showToast("🔄 ትዕዛዞችን በመፈተሽ ላይ...");
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
+        const json = await resp.json();
+        if (json && json.ok && Array.isArray(json.result)) {
+          let addedCount = 0;
+          for (const upd of json.result) {
+            const msg = upd.channel_post || upd.message;
+            if (!msg) continue;
+
+            // Capture user's direct bot chat_id if they sent /start or message
+            if (msg.from && msg.chat && msg.chat.type === "private") {
+              const uid = String(msg.chat.id);
+              const uName = ((msg.from.first_name || "") + " " + (msg.from.last_name || "")).trim().toLowerCase();
+              db.orders.forEach(o => {
+                if (!o.tgChatId && uName && o.name.toLowerCase().includes(uName.split(" ")[0])) {
+                  o.tgChatId = uid;
+                }
+              });
+            }
+
+            // Parse #GF_ORDER_DATA JSON tag posted to channel by other users
+            const captionText = msg.caption || msg.text || "";
+            const markerIdx = captionText.indexOf("#GF_ORDER_DATA:");
+            if (markerIdx !== -1) {
+              try {
+                const jsonStr = captionText.slice(markerIdx + "#GF_ORDER_DATA:".length).trim();
+                const parsed = JSON.parse(jsonStr);
+                if (parsed && parsed.id && !db.orders.some(x => x.id === parsed.id)) {
+                  let photoUrl = "";
+                  if (msg.photo && msg.photo.length > 0) {
+                    const bestPhoto = msg.photo[msg.photo.length - 1];
+                    const fRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${bestPhoto.file_id}`);
+                    const fJson = await fRes.json();
+                    if (fJson && fJson.ok && fJson.result) {
+                      photoUrl = `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
+                    }
+                  }
+                  db.orders.unshift({
+                    ...parsed,
+                    receipt: photoUrl || parsed.receipt || "",
+                    status: parsed.status || "pending",
+                    locked: Boolean(parsed.locked)
+                  });
+                  addedCount++;
+                }
+              } catch (parseErr) {}
+            }
+          }
+          saveDB();
+          renderAdminOrders();
+          if (addedCount > 0) {
+            showToast(`✅ ${addedCount} አዳዲስ ትዕዛዞች ከተጠቃሚዎች ተገኝተዋል!`);
+          } else {
+            showToast("✅ ሁሉም ትዕዛዞች ተዘምነዋል");
+          }
+        }
+      } catch (e) {
+        showToast("⚠️ ኢንተርኔትዎን ያረጋግጡ");
+      }
+    }
+
     // ==========================================
-    // GUARANTEED FAST TELEGRAM CHANNEL SCREENSHOT UPLOAD (@getachewufikadujirata1)
+    // TRIPLE-FALLBACK CHANNEL SCREENSHOT UPLOAD (@getachewufikadujirata1)
     // ==========================================
     function dataURLToBlob(dataUrl) {
       const parts = dataUrl.split(",");
@@ -1708,11 +1784,24 @@
       if (!chatId.startsWith("@") && !chatId.startsWith("-100")) {
         chatId = "@" + chatId;
       }
-      if (!token) return { ok: false, error: "No token" };
+      if (!token) return false;
 
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
+      const syncPayload = JSON.stringify({
+        id: order.id,
+        raffleId: order.raffleId,
+        raffleTitle: order.raffleTitle,
+        name: order.name,
+        phone: order.phone,
+        senderPhone: order.senderPhone,
+        tgChatId: order.tgChatId || "",
+        numbers: order.numbers,
+        amount: order.amount,
+        createdAt: order.createdAt
+      });
+
       const caption =
-        `🧾 አዲስ የክፍያ ማረጋገጫ (New Receipt)\n` +
+        `🧾 አዲስ የክፍያ ማረጋገጫ\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `🆔 ትዕዛዝ: #${order.id}\n` +
         `🚗 ዕጣ: ${order.raffleTitle}\n` +
@@ -1721,9 +1810,10 @@
         `📲 ብር የተላከበት: ${order.senderPhone}\n` +
         `🎟️ ቁጥሮች: ${numsStr}\n` +
         `💰 ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
-        `🕒 ሰዓት: ${order.createdAt}`;
+        `🕒 ሰዓት: ${order.createdAt}\n` +
+        `#GF_ORDER_DATA:${syncPayload}`;
 
-      // 1. Try sendPhoto with compressed Blob (fastest)
+      // Method 1: sendPhoto with compressed Blob
       try {
         const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
         const fd = new FormData();
@@ -1736,34 +1826,38 @@
           body: fd
         });
         const json = await resp.json();
-        if (json && json.ok) {
-          return { ok: true };
-        }
+        if (json && json.ok) return true;
       } catch (e) {}
 
-      // 2. Fallback: Try sendDocument with raw file if sendPhoto failed
+      // Method 2: sendDocument with original raw File
       try {
-        const fallbackBlob = fileObj || (dataUrl ? dataURLToBlob(dataUrl) : null);
-        if (fallbackBlob) {
+        const docBlob = fileObj || (dataUrl ? dataURLToBlob(dataUrl) : null);
+        if (docBlob) {
           const fd2 = new FormData();
           fd2.append("chat_id", chatId);
-          fd2.append("document", fallbackBlob, `receipt_${order.id}.jpg`);
+          fd2.append("document", docBlob, `receipt_${order.id}.jpg`);
           fd2.append("caption", caption);
           const resp2 = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
             method: "POST",
             body: fd2
           });
           const json2 = await resp2.json();
-          if (json2 && json2.ok) {
-            return { ok: true };
-          }
-          return { ok: false, error: (json2 && json2.description) || "Telegram error" };
+          if (json2 && json2.ok) return true;
         }
-      } catch (err) {
-        return { ok: false, error: String(err) };
-      }
+      } catch (e) {}
 
-      return { ok: false, error: "Network error" };
+      // Method 3: Guarantee order text arrives in channel even if image upload blocked
+      try {
+        const resp3 = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: caption })
+        });
+        const json3 = await resp3.json();
+        if (json3 && json3.ok) return true;
+      } catch (e) {}
+
+      return false;
     }
 
     async function sendDirectTelegramBotMessage(chatId, text) {
@@ -2073,6 +2167,7 @@
           renderAdminWinners();
           renderAdminBanks();
           document.getElementById("adminModal").classList.add("open");
+          syncIncomingOrdersFromTelegram();
         }
       }
     });
@@ -2314,7 +2409,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v14", db.raffles);
+      db.raffles = safeRead("gf_raffles_v15", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2417,7 +2512,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v14", db.raffles);
+      db.raffles = safeRead("gf_raffles_v15", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2665,13 +2760,13 @@
       db.orders.unshift(newOrder);
       saveDB();
 
-      // Send directly to @getachewufikadujirata1 channel (with photo + document fallback)
-      const tgResult = await forwardReceiptToChannel(newOrder, uploadedReceiptData, rawReceiptFile);
+      // Send directly to @getachewufikadujirata1 channel (with photo + document + text fallbacks)
+      const ok = await forwardReceiptToChannel(newOrder, uploadedReceiptData, rawReceiptFile);
 
       btn.disabled = false;
       btn.textContent = "ቀጥልና አረጋግጥ ✓";
 
-      if (tgResult && tgResult.ok) {
+      if (ok) {
         showToast("✅ ስክሪንሾቱ ወደ ቴሌግራም ቻናል ተልኳል!");
       }
 
@@ -2775,7 +2870,8 @@
     }
 
     function renderAdminOrders() {
-      const container = document.getElementById("adm-orders");
+      const container = document.getElementById("adminOrdersList");
+      if (!container) return;
       if (db.orders.length === 0) {
         container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:20px;">ምንም የገባ ትዕዛዝ የለም።</p>`;
         return;
@@ -2876,6 +2972,7 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
+      // Send directly to User's Main Telegram Bot Chat (/start area)
       const res = await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
 
       renderAdminOrders();
@@ -3096,5 +3193,38 @@
     checkFirstEntrySignUp();
     pullOnlineStateFromChannel();
   </script>
+
+  <!-- =====================================================================
+       PYTHON TELEGRAM BOT (`bot.py`) - RUN THIS SO USERS CAN START THE BOT
+       AND RECEIVE DIRECT /start CHAT NOTIFICATIONS:
+       ---------------------------------------------------------------------
+       import asyncio
+       from aiogram import Bot, Dispatcher, types
+       from aiogram.filters import CommandStart
+       from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
+
+       BOT_TOKEN = "9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios"
+       WEBAPP_URL = "https://yonikende-pixel.github.io/your-repo/"
+
+       bot = Bot(token=BOT_TOKEN)
+       dp = Dispatcher()
+
+       @dp.message(CommandStart())
+       async def cmd_start(message: types.Message):
+           kb = InlineKeyboardMarkup(inline_keyboard=[
+               [InlineKeyboardButton(text="🏆 Getachew Fikadu ዕጣ ይቁረጡ", web_app=WebAppInfo(url=WEBAPP_URL))]
+           ])
+           await message.answer(
+               "እንኳን ወደ Getachew Fikadu ዕጣና እቁብ በደህና መጡ!\n"
+               "ትኬት ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ፦",
+               reply_markup=kb
+           )
+
+       async def main():
+           await dp.start_polling(bot)
+
+       if __name__ == "__main__":
+           asyncio.run(main())
+  ===================================================================== -->
 </body>
 </html>
