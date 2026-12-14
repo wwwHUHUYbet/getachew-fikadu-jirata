@@ -760,9 +760,9 @@
     }
     .num-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
       padding: 6px;
       background: var(--bg-input);
@@ -956,7 +956,7 @@
         </button>
       </div>
 
-      <!-- STEP 2: SIGN UP FORM -->
+      <!-- STEP 2: SIGN UP FORM (NAME & PHONE ONLY) -->
       <div id="gateStepForm" class="hidden">
         <div style="text-align:center; margin-bottom:14px;">
           <span style="display:inline-block; padding:5px 14px; border-radius:999px; background:var(--gold-dim); border:1px solid var(--border-gold); color:var(--gold); font-size:13px; font-weight:800;" id="gateFormBadge">
@@ -965,9 +965,9 @@
         </div>
 
         <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gateNameLabel">
-          ኦሪጅናል ሙሉ ስም (ስም እና የአባት ስም)
+          ስም (Name)
         </label>
-        <input type="text" id="gateNameInput" class="input-field" placeholder="ምሳሌ: አበበ ከበደ" style="margin-bottom:12px;" />
+        <input type="text" id="gateNameInput" class="input-field" placeholder="ስምዎን ያስገቡ" style="margin-bottom:12px;" />
 
         <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gatePhoneLabel">
           ስልክ ቁጥር (09... 10 አሃዝ ብቻ)
@@ -1013,7 +1013,7 @@
     </div>
   </div>
 
-  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ + PERCENTAGE % CONTROL) -->
+  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ + UNLIMITED TICKET COUNT & PERCENTAGE) -->
   <div id="editCarModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
       <div class="modal-header">
@@ -1045,8 +1045,8 @@
           <input type="number" id="editCarPrice" class="input-field" />
         </div>
         <div>
-          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት</label>
-          <input type="number" id="editCarTotal" class="input-field" oninput="syncEditPercentFromSold()" />
+          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት (140 / 1100 / 2500...)</label>
+          <input type="number" id="editCarTotal" class="input-field" oninput="syncEditSoldFromPercent()" />
         </div>
       </div>
 
@@ -1174,7 +1174,7 @@
           <span style="font-size:12px; color:var(--gold);">🔒</span>
         </div>
 
-        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;" data-i18n="fullNameLbl">ሙሉ ስም</label>
+        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;" data-i18n="fullNameLbl">ስም</label>
         <div class="input-locked" style="margin-bottom:10px;">
           <span id="lockedNameBox">-</span>
           <span style="font-size:11px; color:var(--text-muted);">🔒</span>
@@ -1285,7 +1285,7 @@
           <div style="font-size:13px; font-weight:700; color:var(--green);" id="summaryNumbers">#033, #039</div>
         </div>
 
-        <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ሙሉ ስም</label>
+        <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ስም</label>
         <input type="text" id="buyerName" class="input-field" style="margin-bottom:12px;" readonly />
 
         <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ስልክ ቁጥር</label>
@@ -1297,7 +1297,7 @@
         </div>
       </div>
 
-      <!-- STEP 3: Bank Details + Clean Choose File Screenshot Upload (NO ANIMATION, NO CHANNEL TEXT) -->
+      <!-- STEP 3: Bank Details + Clean Choose File Screenshot Upload -->
       <div id="buyStep3" class="hidden">
         <h4 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--gold);">1. አካውንቱን ኮፒ አድርገው ክፍያ ይፈጽሙ</h4>
         <div id="bankAccountsContainer"></div>
@@ -1367,7 +1367,7 @@
           <button type="button" class="pill" onclick="switchAdminTab('raffles', this)">🚗 መኪናዎች</button>
           <button type="button" class="pill" onclick="switchAdminTab('winners', this)">🏆 አሸናፊ</button>
           <button type="button" class="pill" onclick="switchAdminTab('banks', this)">🏦 ባንኮች</button>
-          <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቦት</button>
+          <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቦትና ቻናል</button>
         </div>
 
         <div id="adm-orders"></div>
@@ -1389,7 +1389,7 @@
             <input type="text" id="newCarTitle" class="input-field" placeholder="የመኪናው ስም (ምሳሌ: 18 Gech Mekina)" style="margin-bottom:6px;" />
             <input type="text" id="newCarModel" class="input-field" placeholder="ሞዴል (ምሳሌ: 2024 MODEL)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPrice" class="input-field" placeholder="የአንድ ትኬት ዋጋ (ብር)" style="margin-bottom:6px;" />
-            <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140)" style="margin-bottom:6px;" />
+            <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140 / 1100 / 2500)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPercent" min="0" max="100" class="input-field" placeholder="የተያዘ ፐርሰንት % (ምሳሌ: 50 ወይም 75)" style="margin-bottom:6px;" />
             <input type="number" id="newCarDays" class="input-field" placeholder="የሚቆይበት ቀን (ምሳሌ: 7)" style="margin-bottom:6px;" />
             <textarea id="newCarDesc" class="input-field" placeholder="ስለ መኪናውና መቼ እንደሚወጣ ገለጻ..." style="margin-bottom:8px;"></textarea>
@@ -1424,13 +1424,18 @@
 
         <div id="adm-telegram" class="hidden">
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
-            <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦት ማገናኛ</h4>
+            <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦትና ቻናል ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              አድሚን ሲያጸድቅ ወይም ውድቅ ሲያደርግ ቀጥታ ወደ ተጠቃሚው ቴሌግራም ቦት ዋና ገጽ መልእክት እንዲገባ የቦትዎን Token ያስገቡ፦
+              ስክሪንሾት ወደ ቻናል <strong>@getachewufikadujirata1</strong> እና ወደ ተጠቃሚው ቴሌግራም እንዲገባ የቦትዎን Token ያስገቡ፦
             </p>
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል ሊንክ</label>
+            <input type="text" id="tgChannelInput" class="input-field" value="https://t.me/getachewufikadujirata1" style="margin-bottom:8px;" />
+
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
             <input type="text" id="tgBotTokenInput" class="input-field" placeholder="7812345678:AAH..." style="margin-bottom:10px;" />
+
             <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥ</button>
+            <button type="button" class="btn-full btn-gold" style="margin-top:8px;" onclick="openChannelLink()">🔗 ቻናሉን ክፈት (@getachewufikadujirata1)</button>
           </div>
         </div>
       </div>
@@ -1441,9 +1446,11 @@
     const ADMIN_ALLOWED_PHONE = "0946161962";
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "";
+    const DEFAULT_CHANNEL_URL = "https://t.me/getachewufikadujirata1";
+    const DEFAULT_CHANNEL_USERNAME = "@getachewufikadujirata1";
 
     let pendingDeleteAction = null;
-    let pendingDecisionConfirm = null; // { orderId, decision }
+    let pendingDecisionConfirm = null;
     let currentLang = "am";
     let selectedRaffleId = null;
     let targetTicketQty = 1;
@@ -1454,7 +1461,6 @@
     let editedCarPhotoData = "";
     let currentFsStep = 1;
 
-    // Capture Telegram WebApp User ID if opened inside Telegram Bot
     let tgUserChatId = "";
     try {
       if (window.Telegram && window.Telegram.WebApp) {
@@ -1533,87 +1539,96 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v9", defaultRaffles),
-      orders: safeRead("gf_orders_v9", []),
-      banks: safeRead("gf_banks_v9", defaultBanks),
-      winners: safeRead("gf_winners_v9", defaultWinners),
-      userNotifications: safeRead("gf_usernotifs_v9", []),
-      profile: safeRead("gf_profile_v9", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v9", { token: DEFAULT_BOT_TOKEN })
+      raffles: safeRead("gf_raffles_v10", defaultRaffles),
+      orders: safeRead("gf_orders_v10", []),
+      banks: safeRead("gf_banks_v10", defaultBanks),
+      winners: safeRead("gf_winners_v10", defaultWinners),
+      userNotifications: safeRead("gf_usernotifs_v10", []),
+      profile: safeRead("gf_profile_v10", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v10", { token: DEFAULT_BOT_TOKEN, channelUrl: DEFAULT_CHANNEL_URL })
     };
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v9", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v9", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v9", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v9", JSON.stringify(db.winners));
-        localStorage.setItem("gf_usernotifs_v9", JSON.stringify(db.userNotifications));
-        localStorage.setItem("gf_profile_v9", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v9", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v10", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v10", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v10", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v10", JSON.stringify(db.winners));
+        localStorage.setItem("gf_usernotifs_v10", JSON.stringify(db.userNotifications));
+        localStorage.setItem("gf_profile_v10", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v10", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
+    // Open Telegram Channel Properly (Inside Telegram WebApp or External Browser)
+    function openChannelLink() {
+      const url = (db.telegram && db.telegram.channelUrl) ? db.telegram.channelUrl.trim() : DEFAULT_CHANNEL_URL;
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && url.includes("t.me/")) {
+        window.Telegram.WebApp.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
     // ==========================================
-    // SCATTERED AUTOMATIC RED TICKETS BY PERCENTAGE (%)
+    // SCATTERED AUTOMATIC RED TICKETS FOR FULL COUNT (140 / 1100 / 2500...)
     // ==========================================
     function getAutoScatteredSoldSet(raffle) {
       const autoSold = new Set();
-      const maxShow = Math.min(raffle.totalTickets, 140);
-      const total = Math.max(1, raffle.totalTickets);
-      const soldCount = Math.min(total, Math.max(0, raffle.manualSoldOffset || 0));
-      const ratio = soldCount / total;
-      const targetVisibleRed = Math.min(maxShow, Math.round(maxShow * ratio));
+      const total = Math.max(1, Number(raffle.totalTickets) || 140);
+      const soldCount = Math.min(total, Math.max(0, Number(raffle.manualSoldOffset) || 0));
+      if (soldCount <= 0) return autoSold;
+      if (soldCount >= total) {
+        for (let i = 1; i <= total; i++) autoSold.add(i);
+        return autoSold;
+      }
 
-      if (targetVisibleRed <= 0) return autoSold;
-
-      // Deterministic scattered hash per raffle ID so red tickets appear scattered across the grid
       let seed = 0;
       for (let c = 0; c < raffle.id.length; c++) {
         seed = ((seed << 5) - seed) + raffle.id.charCodeAt(c);
         seed |= 0;
       }
       const candidates = [];
-      for (let i = 1; i <= maxShow; i++) {
+      for (let i = 1; i <= total; i++) {
         const score = Math.abs(Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
         candidates.push({ num: i, score });
       }
       candidates.sort((a, b) => a.score - b.score);
-      for (let k = 0; k < targetVisibleRed; k++) {
+      for (let k = 0; k < soldCount; k++) {
         autoSold.add(candidates[k].num);
       }
       return autoSold;
     }
 
     // ==========================================
-    // INITIAL LANGUAGE CHOICE -> SIGN UP GATE
+    // INITIAL LANGUAGE CHOICE -> SIGN UP GATE (NAME & PHONE ONLY)
     // ==========================================
     const gateTranslations = {
       am: {
-        sub: "ለመቀጠል መጀመሪያ ኦሪጅናል መረጃዎን ይመዝገቡ",
+        sub: "ለመቀጠል መጀመሪያ ስም እና ስልክ ቁጥርዎን ይመዝገቡ",
         badge: "📝 ተመዝገብ",
-        nameLbl: "ኦሪጅናል ሙሉ ስም (ስም እና የአባት ስም)",
-        namePh: "ምሳሌ: አበበ ከበደ",
+        nameLbl: "ስም (Name)",
+        namePh: "ስምዎን ያስገቡ",
         phoneLbl: "ስልክ ቁጥር (09... 10 አሃዝ ብቻ)",
         phoneHint: "በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ",
         submitBtn: "ተመዝገብ",
         changeLang: "🌐 ቋንቋ ቀይር"
       },
       en: {
-        sub: "Please register with your real full name and phone number",
+        sub: "Please register with your name and phone number",
         badge: "📝 Sign Up",
-        nameLbl: "Original Full Name (First & Father's Name)",
-        namePh: "e.g. Abebe Kebede",
+        nameLbl: "Name",
+        namePh: "Enter your name",
         phoneLbl: "Phone Number (09... 10 digits only)",
-        phoneHint: "Enter exactly 10 digits starting with 09 or 07",
+        phoneHint: "Enter 10 digits starting with 09 or 07",
         submitBtn: "Sign Up",
         changeLang: "🌐 Change Language"
       },
       om: {
-        sub: "Itti fufuuf jalqaba maqaa fi lakkoofsa bilbilaa sirrii galmaa'aa",
+        sub: "Itti fufuuf jalqaba maqaa fi lakkoofsa bilbilaa galmaa'aa",
         badge: "📝 Galmaa'i",
-        nameLbl: "Maqaa Guutuu (Maqaa fi Maqaa Abbaa)",
-        namePh: "Fakkeenyaaf: Abebe Kebede",
+        nameLbl: "Maqaa (Name)",
+        namePh: "Maqaa keessan galchaa",
         phoneLbl: "Lakkoofsa Bilbilaa (09... lakkoofsa 10 qofa)",
         phoneHint: "Lakkoofsa 10 kan 09 ykn 07 jalqabu galchaa",
         submitBtn: "Galmaa'i",
@@ -1676,17 +1691,24 @@
     }
 
     function completeSignUpGate() {
-      const name = document.getElementById("gateNameInput").value.trim().replace(/\s+/g, " ");
+      const name = document.getElementById("gateNameInput").value.trim();
       const phone = document.getElementById("gatePhoneInput").value.trim();
 
-      const nameParts = name.split(" ").filter(p => p.length >= 2);
-      if (nameParts.length < 2) {
-        showToast("እባክዎ ኦሪጅናል ሙሉ ስምዎን (ስም እና የአባት ስም) ያስገቡ!");
+      if (name.length < 2) {
+        showToast(
+          currentLang === "en" ? "Please enter your name!" :
+          currentLang === "om" ? "Maaloo maqaa keessan galchaa!" :
+          "እባክዎ ስምዎን ያስገቡ!"
+        );
         return;
       }
 
       if (!/^0[79]\d{8}$/.test(phone)) {
-        showToast("ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!");
+        showToast(
+          currentLang === "en" ? "Phone must be 10 digits starting with 09 or 07!" :
+          currentLang === "om" ? "Lakkoofsi bilbilaa 09 ykn 07 jalqabee lakkoofsa 10 ta'uu qaba!" :
+          "ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!"
+        );
         return;
       }
 
@@ -1709,8 +1731,33 @@
     }
 
     // ==========================================
-    // DIRECT TELEGRAM BOT MAIN CHAT NOTIFICATION (/start chat)
+    // TELEGRAM CHANNEL & USER BOT MESSAGING
     // ==========================================
+    async function forwardReceiptToChannel(order, dataUrl) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token) return;
+      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
+      const caption =
+        `🧾 አዲስ የክፍያ ማረጋገጫ\n` +
+        `🆔 ትዕዛዝ: #${order.id}\n` +
+        `🚗 ዕጣ: ${order.raffleTitle}\n` +
+        `👤 ስም: ${order.name}\n` +
+        `📞 ስልክ: ${order.phone}\n` +
+        `📲 ብር የተላከበት: ${order.senderPhone}\n` +
+        `🎟️ ቁጥሮች: ${numsStr}\n` +
+        `💰 ክፍያ: ${order.amount.toLocaleString()} Birr`;
+
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const fd = new FormData();
+        fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
+        fd.append("photo", blob, `receipt_${order.id}.jpg`);
+        fd.append("caption", caption);
+        await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
+      } catch (e) {}
+    }
+
     async function sendDirectTelegramBotMessage(chatId, text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token || !chatId) return;
@@ -1729,9 +1776,10 @@
 
     function saveTelegramConfig() {
       const tk = document.getElementById("tgBotTokenInput").value.trim();
-      db.telegram = { token: tk };
+      const chUrl = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_URL;
+      db.telegram = { token: tk, channelUrl: chUrl };
       saveDB();
-      showToast("✅ የቦት Token ተቀምጧል!");
+      showToast("✅ ተቀምጧል!");
     }
 
     // ==========================================
@@ -1751,9 +1799,9 @@
       if (tapCount >= 5 && (now - firstTapTime) <= 8000) {
         tapCount = 0;
         firstTapTime = 0;
-        // Completely silent for anyone other than 0946161962
         if (db.profile && db.profile.phone === ADMIN_ALLOWED_PHONE) {
           document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || "";
+          document.getElementById("tgChannelInput").value = (db.telegram && db.telegram.channelUrl) || DEFAULT_CHANNEL_URL;
           renderAdminOrders();
           renderAdminRaffles();
           renderAdminWinners();
@@ -1799,7 +1847,7 @@
     }
 
     // ==========================================
-    // EDIT CAR SETTINGS MODAL (WITH WORKING SAVE + % SYNC)
+    // EDIT CAR SETTINGS MODAL (UNLIMITED COUNT + % SYNC)
     // ==========================================
     function openEditCarModal(id) {
       const r = db.raffles.find(x => x.id === id);
@@ -1882,7 +1930,7 @@
       if (selectedRaffleId === r.id && isGridOpen) {
         renderNumberGrid();
       }
-      showToast("✅ ለውጡ ተቀምጧል! ለሁሉም ተጠቃሚ ተሰራጭቷል።");
+      showToast(`✅ ተቀምጧል! (${newTotal} ቲኬቶች)`);
     }
 
     // ==========================================
@@ -1933,7 +1981,7 @@
         buyTicket: "ቲኬት ይቁረጡ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች",
         registeredAccount: "የተመዘገቡበት አካውንት",
         personalInfoLocked: "የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)",
-        fullNameLbl: "ሙሉ ስም", phoneLbl: "ስልክ ቁጥር"
+        fullNameLbl: "ስም", phoneLbl: "ስልክ ቁጥር"
       },
       en: {
         all: "All", popular: "Popular", new: "New",
@@ -1943,7 +1991,7 @@
         buyTicket: "Buy Ticket", sold: "sold", filled: "filled", price: "Ticket Price", participants: "Participants",
         registeredAccount: "Registered Account",
         personalInfoLocked: "Personal Info (Locked • Cannot Edit)",
-        fullNameLbl: "Full Name", phoneLbl: "Phone Number"
+        fullNameLbl: "Name", phoneLbl: "Phone Number"
       },
       om: {
         all: "Hunda", popular: "Jaallatamaa", new: "Haaraa",
@@ -1953,7 +2001,7 @@
         buyTicket: "Tikeetii Bitaa", sold: "gurgurame", filled: "guutame", price: "Gatii Tikeetii", participants: "Hirmaattota",
         registeredAccount: "Akkaawuntii Galmaa'e",
         personalInfoLocked: "Odeeffannoo Dhuunfaa (Cufameera • Jijjiiruun Hin Danda'amu)",
-        fullNameLbl: "Maqaa Guutuu", phoneLbl: "Lakkoofsa Bilbilaa"
+        fullNameLbl: "Maqaa", phoneLbl: "Lakkoofsa Bilbilaa"
       }
     };
 
@@ -1996,8 +2044,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      // Reload fresh raffles from storage so edits reflect immediately
-      db.raffles = safeRead("gf_raffles_v9", db.raffles);
+      db.raffles = safeRead("gf_raffles_v10", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2056,11 +2103,11 @@
               <div class="card-title">${r.title}</div>
               <div class="card-model">${r.model}</div>
               <div class="prog-header">
-                <span>${st.totalSold} ${t.sold}</span>
+                <span>${st.totalSold.toLocaleString()} ${t.sold}</span>
                 <span class="prog-pct">${st.pct}% ${t.filled}</span>
               </div>
               <div class="prog-track"><div class="prog-fill" style="width:${st.pct}%"></div></div>
-              <div class="prog-rem">${st.rem} የቀሩ ትኬቶች</div>
+              <div class="prog-rem">${st.rem.toLocaleString()} የቀሩ ትኬቶች</div>
               <div class="card-footer">
                 <div class="meta-item">
                   <span class="meta-lbl">${t.price}</span>
@@ -2068,7 +2115,7 @@
                 </div>
                 <div class="meta-item">
                   <span class="meta-lbl">${t.participants}</span>
-                  <span class="meta-val white">👥 ${st.totalSold}</span>
+                  <span class="meta-val white">👥 ${st.totalSold.toLocaleString()}</span>
                 </div>
                 <button type="button" class="btn-buy" onclick="openBuyFullScreen('${r.id}')">${ticketSvg} ${t.buyTicket} ›</button>
               </div>
@@ -2097,10 +2144,10 @@
     }, 1000);
 
     // ==========================================
-    // BUY FLOW (HIDDEN GRID UNTIL BUTTON CLICKED)
+    // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v9", db.raffles);
+      db.raffles = safeRead("gf_raffles_v10", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2161,7 +2208,7 @@
     }
 
     function changeQty(delta) {
-      targetTicketQty = Math.max(1, Math.min(10, targetTicketQty + delta));
+      targetTicketQty = Math.max(1, Math.min(20, targetTicketQty + delta));
       if (selectedNumbers.length > targetTicketQty) {
         selectedNumbers = selectedNumbers.slice(0, targetTicketQty);
       }
@@ -2192,6 +2239,7 @@
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const picked = selectedNumbers.length;
       const remaining = targetTicketQty - picked;
+      const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
 
       document.getElementById("qtyDisplay").textContent = targetTicketQty;
       document.getElementById("totalPriceLabel").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
@@ -2207,7 +2255,7 @@
         hintEl.style.color = "var(--green)";
         btn.disabled = false;
         btn.className = "btn-full btn-green";
-        btn.textContent = `ጨርስ (${selectedNumbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')})`;
+        btn.textContent = `ጨርስ (${selectedNumbers.map(n => '#' + String(n).padStart(padLen, '0')).join(', ')})`;
       } else {
         hintEl.textContent = `ገና ${remaining} ቁጥር ይምረጡ`;
         hintEl.style.color = "var(--gold)";
@@ -2219,7 +2267,7 @@
 
     function getTakenNumbers(raffle) {
       const pending = new Set();
-      const sold = getAutoScatteredSoldSet(raffle); // Scattered red tickets matching %
+      const sold = getAutoScatteredSoldSet(raffle);
       db.orders.filter(o => o.raffleId === raffle.id).forEach(o => {
         if (o.status === "pending") o.numbers.forEach(n => pending.add(n));
         if (o.status === "approved") o.numbers.forEach(n => sold.add(n));
@@ -2227,27 +2275,27 @@
       return { pending, sold };
     }
 
+    // Renders exact totalTickets set by Admin (e.g., 140, 1100, 2500)
     function renderNumberGrid() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const { pending, sold } = getTakenNumbers(r);
-      const maxShow = Math.min(r.totalTickets, 140);
-      let html = "";
-      for (let i = 1; i <= maxShow; i++) {
-        const label = String(i).padStart(3, "0");
-        let cls = "num-btn";
-        let disabled = "";
+      const totalCount = Math.max(1, Number(r.totalTickets) || 140);
+      const padLen = String(totalCount).length >= 4 ? 4 : 3;
+      const chunks = [];
+
+      for (let i = 1; i <= totalCount; i++) {
+        const label = String(i).padStart(padLen, "0");
         if (sold.has(i)) {
-          cls += " sold";
-          disabled = "disabled";
+          chunks.push(`<button type="button" class="num-btn sold" disabled>${label}</button>`);
         } else if (pending.has(i)) {
-          cls += " pending";
-          disabled = "disabled";
+          chunks.push(`<button type="button" class="num-btn pending" disabled>${label}</button>`);
         } else if (selectedNumbers.includes(i)) {
-          cls += " selected";
+          chunks.push(`<button type="button" class="num-btn selected" onclick="toggleNumber(${i})">${label}</button>`);
+        } else {
+          chunks.push(`<button type="button" class="num-btn" onclick="toggleNumber(${i})">${label}</button>`);
         }
-        html += `<button type="button" class="${cls}" ${disabled} onclick="toggleNumber(${i})">${label}</button>`;
       }
-      document.getElementById("ticketNumbersGrid").innerHTML = html;
+      document.getElementById("ticketNumbersGrid").innerHTML = chunks.join("");
     }
 
     function goToStep2() {
@@ -2256,9 +2304,10 @@
         return;
       }
       const r = db.raffles.find(x => x.id === selectedRaffleId);
+      const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
       document.getElementById("summaryTitle").textContent = `${r.title} (${targetTicketQty} ትኬቶች)`;
       document.getElementById("summaryAmount").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
-      document.getElementById("summaryNumbers").textContent = selectedNumbers.map(n => `#${String(n).padStart(3, "0")}`).join("  ");
+      document.getElementById("summaryNumbers").textContent = selectedNumbers.map(n => `#${String(n).padStart(padLen, "0")}`).join("  ");
 
       document.getElementById("buyerName").value = (db.profile && db.profile.name) || "";
       document.getElementById("buyerPhone").value = (db.profile && db.profile.phone) || "";
@@ -2305,7 +2354,7 @@
       });
     }
 
-    function submitOrder() {
+    async function submitOrder() {
       const senderPhone = document.getElementById("senderPhoneInput").value.trim();
 
       if (!uploadedReceiptData) {
@@ -2317,9 +2366,14 @@
         return;
       }
 
+      const btn = document.getElementById("btnSubmitOrder");
+      btn.disabled = true;
+      btn.textContent = "በመላክ ላይ...";
+
       const r = db.raffles.find(x => x.id === selectedRaffleId);
+      const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
       const orderId = Math.floor(10000 + Math.random() * 90000);
-      const numsFormatted = selectedNumbers.map(n => '#' + String(n).padStart(3, '0')).join(', ');
+      const numsFormatted = selectedNumbers.map(n => '#' + String(n).padStart(padLen, '0')).join(', ');
 
       const newOrder = {
         id: orderId,
@@ -2339,6 +2393,11 @@
 
       db.orders.unshift(newOrder);
       saveDB();
+
+      await forwardReceiptToChannel(newOrder, uploadedReceiptData);
+
+      btn.disabled = false;
+      btn.textContent = "ቀጥልና አረጋግጥ ✓";
 
       document.getElementById("orderCodeDisplay").textContent = `#${orderId}`;
       document.getElementById("confirmedNumsText").textContent = numsFormatted;
@@ -2438,7 +2497,7 @@
     }
 
     // ==========================================
-    // ADMIN CONTROLS (TWO-STEP ✓/✕ CONFIRM + LOCK AFTER APPROVE)
+    // ADMIN CONTROLS
     // ==========================================
     function switchAdminTab(tab, btn) {
       document.querySelectorAll("#adminDashboard .pill").forEach(p => p.classList.remove("active"));
@@ -2532,7 +2591,7 @@
       if (!order || order.locked) return;
 
       order.status = decision;
-      order.locked = true; // Lock permanently once confirmed with ✓
+      order.locked = true;
       saveDB();
 
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
@@ -2551,7 +2610,6 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
-      // Save notification + Send directly to User's Telegram Bot Main Chat (/start area)
       db.userNotifications.unshift({
         phone: order.phone,
         type: decision,
@@ -2759,39 +2817,5 @@
     renderProfile();
     checkFirstEntrySignUp();
   </script>
-
-  <!-- =====================================================================
-       PYTHON TELEGRAM BOT + FLASK BACKEND (`bot.py`)
-       When user taps /start in Telegram Bot, it opens this Mini App and
-       allows direct notifications to their main Telegram chat (/start area):
-       ---------------------------------------------------------------------
-       import asyncio
-       from aiogram import Bot, Dispatcher, types
-       from aiogram.filters import CommandStart
-       from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
-
-       BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
-       WEBAPP_URL = "https://yonikende-pixel.github.io/your-repo/"
-
-       bot = Bot(token=BOT_TOKEN)
-       dp = Dispatcher()
-
-       @dp.message(CommandStart())
-       async def cmd_start(message: types.Message):
-           kb = InlineKeyboardMarkup(inline_keyboard=[
-               [InlineKeyboardButton(text="🏆 Getachew Fikadu ዕጣ ይቁረጡ", web_app=WebAppInfo(url=WEBAPP_URL))]
-           ])
-           await message.answer(
-               "እንኳን ወደ Getachew Fikadu ዕጣና እቁብ ቦት በደህና መጡ!\n"
-               "ትኬት ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ፦",
-               reply_markup=kb
-           )
-
-       async def main():
-           await dp.start_polling(bot)
-
-       if __name__ == "__main__":
-           asyncio.run(main())
-  ===================================================================== -->
 </body>
 </html>
