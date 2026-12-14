@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Getachew Fikadu - ዕጣና እቁብ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -90,10 +91,8 @@
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
     .lang-choice-btn:active {
-      transform: scale(0.98);
       background: var(--gold-dim);
     }
 
@@ -132,11 +131,7 @@
       justify-content: center;
       color: #090b10;
       box-shadow: 0 4px 14px rgba(245, 180, 0, 0.35);
-      transition: transform 0.08s;
       flex-shrink: 0;
-    }
-    .brand:active .trophy-box {
-      transform: scale(0.92);
     }
     .brand-title {
       font-weight: 800;
@@ -404,9 +399,6 @@
       gap: 7px;
       box-shadow: 0 4px 14px rgba(245, 180, 0, 0.28);
     }
-    .btn-buy:active {
-      transform: scale(0.96);
-    }
 
     .search-box {
       display: flex;
@@ -486,20 +478,36 @@
     .status-pending { background: var(--gold-dim); color: var(--gold); }
     .status-rejected { background: var(--red-dim); color: var(--red); }
 
-    /* Gallery Photo Picker Box */
-    .gallery-picker-box {
-      border: 2px dashed var(--border-gold);
-      border-radius: 14px;
-      padding: 18px 14px;
-      text-align: center;
-      background: var(--bg-card);
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: background 0.15s, border-color 0.15s;
-      display: block;
+    /* Clean Non-Animated File Picker Box */
+    .clean-file-box {
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-input);
+      margin-bottom: 12px;
     }
-    .gallery-picker-box:active {
-      background: var(--gold-dim);
+    .choose-file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .choose-file-btn {
+      background: var(--gold);
+      color: #090b10;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .choose-file-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Bottom Nav */
@@ -549,7 +557,6 @@
       z-index: 90;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
     }
     .fullscreen-view.open {
       display: block;
@@ -651,10 +658,9 @@
       max-height: 82vh;
       border-radius: 12px;
       object-fit: contain;
-      box-shadow: 0 0 40px rgba(245, 180, 0, 0.25);
     }
 
-    /* Delete PIN & Edit Car Modals */
+    /* Modals */
     .pin-modal {
       display: none;
       position: fixed;
@@ -716,11 +722,6 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      box-shadow: 0 4px 14px rgba(245, 180, 0, 0.28);
-      transition: transform 0.1s;
-    }
-    .select-nums-btn:active {
-      transform: scale(0.98);
     }
 
     /* Inner Number Selection Container (Hidden until button clicked) */
@@ -731,15 +732,9 @@
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 14px;
-      box-shadow: 0 0 22px rgba(245, 180, 0, 0.16);
-      animation: fadeInGrid 0.22s ease;
     }
     .inner-grid-section.open {
       display: block;
-    }
-    @keyframes fadeInGrid {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Ticket Grid */
@@ -857,13 +852,43 @@
       margin-top: 6px;
       touch-action: manipulation;
     }
-    .btn-full:active {
-      transform: scale(0.98);
-    }
-    .btn-gold { background: linear-gradient(135deg, #ffca28, #e09f00); color: #090b10; box-shadow: 0 4px 16px rgba(245, 180, 0, 0.3); }
-    .btn-green { background: var(--green); color: #090b10; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35); }
+    .btn-gold { background: linear-gradient(135deg, #ffca28, #e09f00); color: #090b10; }
+    .btn-green { background: var(--green); color: #090b10; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+    /* Two-step Confirmation Overlay inside Order Card */
+    .confirm-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .confirm-yes-btn {
+      background: var(--green);
+      color: #090b10;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .confirm-no-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
     .big-check-circle {
       width: 96px;
@@ -876,7 +901,6 @@
       align-items: center;
       justify-content: center;
       margin: 10px auto 18px;
-      box-shadow: 0 0 30px rgba(16, 185, 129, 0.35);
     }
 
     .hidden { display: none !important; }
@@ -932,7 +956,7 @@
         </button>
       </div>
 
-      <!-- STEP 2: SIGN UP FORM (TRANSLATED BY SELECTED LANGUAGE) -->
+      <!-- STEP 2: SIGN UP FORM -->
       <div id="gateStepForm" class="hidden">
         <div style="text-align:center; margin-bottom:14px;">
           <span style="display:inline-block; padding:5px 14px; border-radius:999px; background:var(--gold-dim); border:1px solid var(--border-gold); color:var(--gold); font-size:13px; font-weight:800;" id="gateFormBadge">
@@ -967,11 +991,10 @@
   <!-- FULL SCREEN IMAGE VIEWER FOR RECEIPTS -->
   <div id="receiptLightbox" class="img-lightbox" onclick="closeFullImage()">
     <div style="width:100%; max-width:480px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <span style="color:var(--gold); font-weight:800; font-size:14px;">📸 የክፍያ ደረሰኝ ሙሉ እይታ</span>
+      <span style="color:var(--gold); font-weight:800; font-size:14px;">የክፍያ ደረሰኝ ሙሉ እይታ</span>
       <button type="button" class="close-btn" style="background:var(--red); color:#fff; border:none;" onclick="closeFullImage()">✕</button>
     </div>
     <img id="lightboxImg" src="" onclick="event.stopPropagation()" />
-    <p style="color:var(--text-muted); font-size:12px; margin-top:12px;">ለመዝጋት ✕ ይጫኑ</p>
   </div>
 
   <!-- DELETE CONFIRMATION PIN MODAL (PASSWORD: 4616) -->
@@ -990,7 +1013,7 @@
     </div>
   </div>
 
-  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ) -->
+  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ + PERCENTAGE % CONTROL) -->
   <div id="editCarModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
       <div class="modal-header">
@@ -1000,12 +1023,15 @@
 
       <input type="hidden" id="editCarId" />
 
-      <label for="editCarPhotoFile" class="gallery-picker-box">
-        <div style="font-size:24px; margin-bottom:4px;">🖼️</div>
-        <div style="font-size:12px; font-weight:800; color:var(--gold);">የመኪናውን ፎቶ ከጋለሪ ለመቀየር ይንኩ</div>
+      <div class="clean-file-box">
+        <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:6px;">የመኪናውን ፎቶ ይምረጡ</label>
+        <label for="editCarPhotoFile" class="choose-file-row">
+          <span class="choose-file-btn">Choose File</span>
+          <span class="choose-file-name" id="editCarFileName">ፎቶ ተመርጧል</span>
+        </label>
         <input type="file" id="editCarPhotoFile" accept="image/*" style="display:none;" onchange="handleEditCarPhotoPick(this)" />
-        <img id="editCarPhotoPreview" style="width:100%; max-height:140px; object-fit:cover; margin-top:8px; border-radius:10px; border:1px solid var(--border-gold);" />
-      </label>
+        <img id="editCarPhotoPreview" style="width:100%; max-height:130px; object-fit:cover; margin-top:8px; border-radius:8px;" />
+      </div>
 
       <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የመኪናው ስም</label>
       <input type="text" id="editCarTitle" class="input-field" style="margin-bottom:8px;" />
@@ -1020,19 +1046,24 @@
         </div>
         <div>
           <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት</label>
-          <input type="number" id="editCarTotal" class="input-field" />
+          <input type="number" id="editCarTotal" class="input-field" oninput="syncEditPercentFromSold()" />
         </div>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
         <div>
-          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የተሸጡ ትኬቶች ብዛት</label>
-          <input type="number" id="editCarSold" class="input-field" />
+          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">የተያዘ ፐርሰንት (%)</label>
+          <input type="number" id="editCarPercent" min="0" max="100" class="input-field" placeholder="ምሳሌ: 50 ወይም 75" oninput="syncEditSoldFromPercent()" />
         </div>
         <div>
-          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የቀረው ቀን (Days)</label>
-          <input type="number" id="editCarDays" class="input-field" placeholder="ምሳሌ: 6" />
+          <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የተያዙ ትኬቶች ብዛት</label>
+          <input type="number" id="editCarSold" class="input-field" oninput="syncEditPercentFromSold()" />
         </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">የቀረው ቀን (Days)</label>
+        <input type="number" id="editCarDays" class="input-field" placeholder="ምሳሌ: 6" />
       </div>
 
       <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ገለጻ (Description)</label>
@@ -1124,7 +1155,7 @@
       <div id="userTicketsList"></div>
     </section>
 
-    <!-- TAB 3: PROFILE (LOCKED READ-ONLY — NO EDIT ALLOWED, NO CHANNEL LINK) -->
+    <!-- TAB 3: PROFILE (LOCKED READ-ONLY) -->
     <section id="tab-profile" class="section">
       <div class="card" style="padding:20px; text-align:center;">
         <div style="width:68px; height:68px; border-radius:50%; background:var(--gold-dim); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); margin:0 auto 12px;">
@@ -1193,7 +1224,7 @@
     </div>
 
     <div class="fs-body">
-      <!-- STEP 1: Car Details + Quantity + Select Numbers Button (Grid Hidden Until Clicked) -->
+      <!-- STEP 1: Car Details + Quantity + Select Numbers Button -->
       <div id="buyStep1">
         <div style="position:relative; height:190px; border-radius:16px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border);">
           <img id="modalCarImg" src="" style="width:100%; height:100%; object-fit:cover;" />
@@ -1206,7 +1237,6 @@
           <p style="font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.5;" id="modalCarDesc"></p>
         </div>
 
-        <!-- Unified Price + Quantity Controls + Select Numbers Trigger -->
         <div class="unified-picker-box">
           <div class="qty-row">
             <div>
@@ -1225,7 +1255,7 @@
           </button>
         </div>
 
-        <!-- Inner Ticket Number Selection Part (HIDDEN until user taps "የዕጣ ቁጥር ይምረጡ") -->
+        <!-- Inner Ticket Number Selection Part (HIDDEN until clicked) -->
         <div id="innerGridSection" class="inner-grid-section">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:13px; font-weight:800; color:var(--gold);">የዕድል ቁጥሮችዎን ይምረጡ (<span id="selectedCountLabel">0</span>/<span id="targetQtyLabel">1</span>)</span>
@@ -1234,8 +1264,8 @@
 
           <div class="legend-row">
             <div class="leg-item"><span class="dot" style="background:var(--green);"></span> ተመርጧል</div>
-            <div class="leg-item"><span class="dot" style="background:var(--gold);"></span> ተይዟል (Pending)</div>
-            <div class="leg-item"><span class="dot" style="background:var(--red);"></span> ተሸጧል (Approved)</div>
+            <div class="leg-item"><span class="dot" style="background:var(--gold);"></span> ተይዟል</div>
+            <div class="leg-item"><span class="dot" style="background:var(--red);"></span> ተሸጧል</div>
             <div class="leg-item"><span class="dot" style="background:#334155;"></span> ይገኛል</div>
           </div>
 
@@ -1247,7 +1277,7 @@
         </div>
       </div>
 
-      <!-- STEP 2: Full Name & Phone (Auto-filled from Sign Up) -->
+      <!-- STEP 2: Full Name & Phone -->
       <div id="buyStep2" class="hidden">
         <div style="background:var(--bg-card); padding:14px; border-radius:14px; margin-bottom:14px; border:1px solid var(--border-gold);">
           <div style="font-size:12px; color:var(--text-muted);" id="summaryTitle">17 Gech Mekina Ekub</div>
@@ -1256,10 +1286,10 @@
         </div>
 
         <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ሙሉ ስም</label>
-        <input type="text" id="buyerName" class="input-field" placeholder="ሙሉ ስምዎን ያስገቡ" style="margin-bottom:12px;" readonly />
+        <input type="text" id="buyerName" class="input-field" style="margin-bottom:12px;" readonly />
 
         <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">ስልክ ቁጥር</label>
-        <input type="tel" id="buyerPhone" class="input-field" placeholder="09..." style="margin-bottom:16px;" readonly />
+        <input type="tel" id="buyerPhone" class="input-field" style="margin-bottom:16px;" readonly />
 
         <div style="display:flex; gap:10px;">
           <button type="button" class="btn-full" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main);" onclick="showFsStep(1)">ተመለስ</button>
@@ -1267,21 +1297,22 @@
         </div>
       </div>
 
-      <!-- STEP 3: Bank Details, Screenshot Photo & Sender Phone -->
+      <!-- STEP 3: Bank Details + Clean Choose File Screenshot Upload (NO ANIMATION, NO CHANNEL TEXT) -->
       <div id="buyStep3" class="hidden">
         <h4 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--gold);">1. አካውንቱን ኮፒ አድርገው ክፍያ ይፈጽሙ</h4>
         <div id="bankAccountsContainer"></div>
 
         <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:14px;">
-          <h4 style="font-size:14px; font-weight:800; margin-bottom:10px; color:var(--green);">2. ክፍያ ከከፈሉ በኋላ የከፈሉበትን ስክሪንሾት ፎቶ ያስገቡ</h4>
+          <h4 style="font-size:14px; font-weight:800; margin-bottom:10px; color:var(--green);">2. የክፍያ ማረጋገጫ ስክሪንሾት ያስገቡ</h4>
 
-          <label for="receiptFile" class="gallery-picker-box">
-            <div style="font-size:28px; margin-bottom:4px;">📸</div>
-            <div style="font-size:13px; font-weight:800; color:var(--gold);" id="fileLabel">ከጋለሪ የክፍያ ፎቶ ይምረጡ (Gallery)</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">ፎቶው ቀጥታ ወደ አድሚን እና ወደ ቻናል ይላካል</div>
+          <div class="clean-file-box">
+            <label for="receiptFile" class="choose-file-row">
+              <span class="choose-file-btn">Choose File</span>
+              <span class="choose-file-name" id="fileLabel">No file chosen</span>
+            </label>
             <input type="file" id="receiptFile" accept="image/*" style="display:none;" onchange="previewReceipt(this)" />
-            <img id="receiptPreview" class="hidden" style="max-height:150px; margin:10px auto 0; border-radius:8px;" />
-          </label>
+            <img id="receiptPreview" class="hidden" style="max-height:150px; margin-top:10px; border-radius:8px; display:block;" />
+          </div>
 
           <label style="font-size:12px; font-weight:700; display:block; margin-bottom:5px;">ብር ያስገቡበት ስልክ ቁጥር (10 አሃዝ)</label>
           <input type="tel" id="senderPhoneInput" inputmode="numeric" maxlength="10" class="input-field" placeholder="09..." oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
@@ -1301,10 +1332,10 @@
         <h3 style="font-size:20px; font-weight:800; margin-bottom:10px; color:var(--green);">ጥያቄው ተልኳል!</h3>
         <p style="font-size:14px; color:var(--text-main); line-height:1.7; margin-bottom:10px;">
           የትዕዛዝ ቁጥርዎ <strong style="color:var(--gold);" id="orderCodeDisplay">#86942</strong> ነው።<br>
-          ስክሪንሾቱ ወደ አድሚን እና ቻናል ተልኳል፤ እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
+          ጥያቄዎ እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
         </p>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:22px;">
-          የመረጧቸው ቁጥሮች (<span id="confirmedNumsText" style="color:var(--gold); font-weight:700;"></span>) እስኪጸድቁ በቢጫ ተይዘውልዎታል።
+          የመረጧቸው ቁጥሮች (<span id="confirmedNumsText" style="color:var(--gold); font-weight:700;"></span>) በመጠባበቅ ላይ ናቸው።
         </p>
         <button type="button" class="btn-full btn-gold" onclick="closeBuyFullScreen()">ወደ መነሻ ገጽ ተመለስ</button>
       </div>
@@ -1322,7 +1353,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ADMIN LOGIN (PASSWORD: 1962) & PANEL -->
+  <!-- MODAL 3: PRIVATE ADMIN PANEL (NO PASSWORD • 0946161962 ONLY • 5 TAPS) -->
   <div id="adminModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -1330,19 +1361,13 @@
         <button type="button" class="close-btn" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
       </div>
 
-      <div id="adminLoginBox">
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; text-align:center;">የአድሚን ባለ 4 ዲጂት የይለፍ ቃል ያስገቡ፦</p>
-        <input type="password" id="adminPassInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="input-field pin-input" placeholder="" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="margin-bottom:12px;" />
-        <button type="button" class="btn-full btn-gold" onclick="verifyAdminPass()">ግባ (Login)</button>
-      </div>
-
-      <div id="adminDashboard" class="hidden">
+      <div id="adminDashboard">
         <div class="filter-row" style="margin-bottom:12px;">
           <button type="button" class="pill active" onclick="switchAdminTab('orders', this)">📋 ትዕዛዞች</button>
           <button type="button" class="pill" onclick="switchAdminTab('raffles', this)">🚗 መኪናዎች</button>
           <button type="button" class="pill" onclick="switchAdminTab('winners', this)">🏆 አሸናፊ</button>
           <button type="button" class="pill" onclick="switchAdminTab('banks', this)">🏦 ባንኮች</button>
-          <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቴሌግራም</button>
+          <button type="button" class="pill" onclick="switchAdminTab('telegram', this)">🤖 ቦት</button>
         </div>
 
         <div id="adm-orders"></div>
@@ -1351,18 +1376,21 @@
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
             <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">አዲስ የመኪና ዕጣ ጨምር</h4>
 
-            <label for="newCarPhotoFile" class="gallery-picker-box">
-              <div style="font-size:28px; margin-bottom:4px;">🖼️</div>
-              <div style="font-size:13px; font-weight:800; color:var(--gold);" id="carPhotoLabel">የመኪናውን ፎቶ ከጋለሪ ይምረጡ (Gallery)</div>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">እዚህ ሲነኩ ቀጥታ ወደ ጋለሪ ወርዶ ያስመርጥዎታል</div>
+            <div class="clean-file-box">
+              <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:6px;">የመኪናውን ፎቶ ይምረጡ</label>
+              <label for="newCarPhotoFile" class="choose-file-row">
+                <span class="choose-file-btn">Choose File</span>
+                <span class="choose-file-name" id="carPhotoLabel">No file chosen</span>
+              </label>
               <input type="file" id="newCarPhotoFile" accept="image/*" style="display:none;" onchange="handleCarPhotoPick(this)" />
-              <img id="newCarPhotoPreview" class="hidden" style="width:100%; max-height:150px; object-fit:cover; margin-top:10px; border-radius:10px; border:1px solid var(--border-gold);" />
-            </label>
+              <img id="newCarPhotoPreview" class="hidden" style="width:100%; max-height:140px; object-fit:cover; margin-top:8px; border-radius:8px;" />
+            </div>
 
             <input type="text" id="newCarTitle" class="input-field" placeholder="የመኪናው ስም (ምሳሌ: 18 Gech Mekina)" style="margin-bottom:6px;" />
             <input type="text" id="newCarModel" class="input-field" placeholder="ሞዴል (ምሳሌ: 2024 MODEL)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPrice" class="input-field" placeholder="የአንድ ትኬት ዋጋ (ብር)" style="margin-bottom:6px;" />
             <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140)" style="margin-bottom:6px;" />
+            <input type="number" id="newCarPercent" min="0" max="100" class="input-field" placeholder="የተያዘ ፐርሰንት % (ምሳሌ: 50 ወይም 75)" style="margin-bottom:6px;" />
             <input type="number" id="newCarDays" class="input-field" placeholder="የሚቆይበት ቀን (ምሳሌ: 7)" style="margin-bottom:6px;" />
             <textarea id="newCarDesc" class="input-field" placeholder="ስለ መኪናውና መቼ እንደሚወጣ ገለጻ..." style="margin-bottom:8px;"></textarea>
             <button type="button" class="btn-full btn-green" onclick="addNewRaffle()">+ መኪና መዝግብ</button>
@@ -1396,17 +1424,13 @@
 
         <div id="adm-telegram" class="hidden">
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
-            <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቻናል ስክሪንሾት መላኪያ</h4>
+            <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦት ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              ተጠቃሚዎች ክፍያ ሲልኩ ስክሪንሾቱ ከነሙሉ መረጃው ቀጥታ ወደ ቻናልዎ እንዲገባ የቦትዎን <strong>Bot Token</strong> እዚህ ያስቀምጡ፦
+              አድሚን ሲያጸድቅ ወይም ውድቅ ሲያደርግ ቀጥታ ወደ ተጠቃሚው ቴሌግራም ቦት ዋና ገጽ መልእክት እንዲገባ የቦትዎን Token ያስገቡ፦
             </p>
-            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል ሊንክ / Username</label>
-            <input type="text" id="tgChannelInput" class="input-field" value="@getachewufikadujirata1" style="margin-bottom:8px;" />
-
-            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token (ከ @BotFather የተወሰደ)</label>
-            <input type="text" id="tgBotTokenInput" class="input-field" placeholder="ምሳሌ: 7812345678:AAH..." style="margin-bottom:10px;" />
-
-            <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥና አገናኝ</button>
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
+            <input type="text" id="tgBotTokenInput" class="input-field" placeholder="7812345678:AAH..." style="margin-bottom:10px;" />
+            <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥ</button>
           </div>
         </div>
       </div>
@@ -1414,12 +1438,12 @@
   </div>
 
   <script>
-    const ADMIN_LOGIN_PASS = "1962";
+    const ADMIN_ALLOWED_PHONE = "0946161962";
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "";
-    const DEFAULT_CHANNEL_ID = "@getachewufikadujirata1";
 
     let pendingDeleteAction = null;
+    let pendingDecisionConfirm = null; // { orderId, decision }
     let currentLang = "am";
     let selectedRaffleId = null;
     let targetTicketQty = 1;
@@ -1429,6 +1453,16 @@
     let uploadedCarPhotoData = "";
     let editedCarPhotoData = "";
     let currentFsStep = 1;
+
+    // Capture Telegram WebApp User ID if opened inside Telegram Bot
+    let tgUserChatId = "";
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        const u = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        if (u && u.id) tgUserChatId = String(u.id);
+      }
+    } catch (e) {}
 
     const defaultRaffles = [
       {
@@ -1499,23 +1533,56 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v8", defaultRaffles),
-      orders: safeRead("gf_orders_v8", []),
-      banks: safeRead("gf_banks_v8", defaultBanks),
-      winners: safeRead("gf_winners_v8", defaultWinners),
-      profile: safeRead("gf_profile_v8", { name: "", phone: "", lang: "" }),
-      telegram: safeRead("gf_tg_v8", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_ID })
+      raffles: safeRead("gf_raffles_v9", defaultRaffles),
+      orders: safeRead("gf_orders_v9", []),
+      banks: safeRead("gf_banks_v9", defaultBanks),
+      winners: safeRead("gf_winners_v9", defaultWinners),
+      userNotifications: safeRead("gf_usernotifs_v9", []),
+      profile: safeRead("gf_profile_v9", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v9", { token: DEFAULT_BOT_TOKEN })
     };
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v8", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v8", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v8", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v8", JSON.stringify(db.winners));
-        localStorage.setItem("gf_profile_v8", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v8", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v9", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v9", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v9", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v9", JSON.stringify(db.winners));
+        localStorage.setItem("gf_usernotifs_v9", JSON.stringify(db.userNotifications));
+        localStorage.setItem("gf_profile_v9", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v9", JSON.stringify(db.telegram));
       } catch (e) {}
+    }
+
+    // ==========================================
+    // SCATTERED AUTOMATIC RED TICKETS BY PERCENTAGE (%)
+    // ==========================================
+    function getAutoScatteredSoldSet(raffle) {
+      const autoSold = new Set();
+      const maxShow = Math.min(raffle.totalTickets, 140);
+      const total = Math.max(1, raffle.totalTickets);
+      const soldCount = Math.min(total, Math.max(0, raffle.manualSoldOffset || 0));
+      const ratio = soldCount / total;
+      const targetVisibleRed = Math.min(maxShow, Math.round(maxShow * ratio));
+
+      if (targetVisibleRed <= 0) return autoSold;
+
+      // Deterministic scattered hash per raffle ID so red tickets appear scattered across the grid
+      let seed = 0;
+      for (let c = 0; c < raffle.id.length; c++) {
+        seed = ((seed << 5) - seed) + raffle.id.charCodeAt(c);
+        seed |= 0;
+      }
+      const candidates = [];
+      for (let i = 1; i <= maxShow; i++) {
+        const score = Math.abs(Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
+        candidates.push({ num: i, score });
+      }
+      candidates.sort((a, b) => a.score - b.score);
+      for (let k = 0; k < targetVisibleRed; k++) {
+        autoSold.add(candidates[k].num);
+      }
+      return autoSold;
     }
 
     // ==========================================
@@ -1555,6 +1622,10 @@
     };
 
     function checkFirstEntrySignUp() {
+      if (tgUserChatId && db.profile) {
+        db.profile.tgChatId = tgUserChatId;
+        saveDB();
+      }
       if (db.profile && db.profile.lang) {
         currentLang = db.profile.lang;
         document.getElementById("langSwitcher").value = currentLang;
@@ -1597,10 +1668,8 @@
 
     function handleHeaderSignUpClick() {
       if (db.profile && db.profile.name && db.profile.phone) {
-        // Already registered: take user to locked profile view
         const profBtn = document.querySelectorAll(".nav-item")[2];
         switchTab("profile", profBtn);
-        showToast("🔒 አስቀድመው ተመዝግበዋል (ስምና ስልክ መቀየር አይቻልም)");
       } else {
         checkFirstEntrySignUp();
       }
@@ -1610,37 +1679,23 @@
       const name = document.getElementById("gateNameInput").value.trim().replace(/\s+/g, " ");
       const phone = document.getElementById("gatePhoneInput").value.trim();
 
-      // Enforce real full name (at least 2 words, no fake repeated chars)
       const nameParts = name.split(" ").filter(p => p.length >= 2);
       if (nameParts.length < 2) {
-        showToast(
-          currentLang === "en" ? "Please enter your real First and Father's name!" :
-          currentLang === "om" ? "Maaloo maqaa keessanii fi maqaa abbaa guutuu galchaa!" :
-          "እባክዎ ኦሪጅናል ሙሉ ስምዎን (ስም እና የአባት ስም) ያስገቡ!"
-        );
+        showToast("እባክዎ ኦሪጅናል ሙሉ ስምዎን (ስም እና የአባት ስም) ያስገቡ!");
         return;
       }
 
-      // Enforce strict 10-digit Ethiopian mobile number starting with 09 or 07
       if (!/^0[79]\d{8}$/.test(phone)) {
-        showToast(
-          currentLang === "en" ? "Phone must be 10 digits starting with 09 or 07!" :
-          currentLang === "om" ? "Lakkoofsi bilbilaa 09 ykn 07 jalqabee lakkoofsa 10 ta'uu qaba!" :
-          "ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!"
-        );
+        showToast("ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!");
         return;
       }
 
-      db.profile = { name, phone, lang: currentLang };
+      db.profile = { name, phone, lang: currentLang, tgChatId: tgUserChatId || db.profile.tgChatId || "" };
       saveDB();
       document.getElementById("signUpGate").classList.remove("open");
       updateHeaderSignUpBadge();
       renderProfile();
-      showToast(
-        currentLang === "en" ? `✅ Welcome ${name}!` :
-        currentLang === "om" ? `✅ Baga nagaan dhuftan ${name}!` :
-        `✅ እንኳን ደህና መጡ ${name}! በተሳካ ሁኔታ ተመዝግበዋል።`
-      );
+      showToast(`✅ እንኳን ደህና መጡ ${name}!`);
     }
 
     function updateHeaderSignUpBadge() {
@@ -1654,51 +1709,59 @@
     }
 
     // ==========================================
-    // DIRECT TELEGRAM CHANNEL FORWARDER (@getachewufikadujirata1)
+    // DIRECT TELEGRAM BOT MAIN CHAT NOTIFICATION (/start chat)
     // ==========================================
-    async function forwardReceiptToTelegramChannel(order, dataUrl) {
+    async function sendDirectTelegramBotMessage(chatId, text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_ID;
-      if (chatId.includes("t.me/")) {
-        chatId = "@" + chatId.split("t.me/")[1].replace("/", "").trim();
-      }
-      if (!token) return;
-
-      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
-      const caption =
-        `🧾 አዲስ የክፍያ ማረጋገጫ (New Receipt)\n` +
-        `━━━━━━━━━━━━━━━━━━━━\n` +
-        `🆔 ትዕዛዝ: #${order.id}\n` +
-        `🚗 ዕጣ: ${order.raffleTitle}\n` +
-        `👤 ስም: ${order.name}\n` +
-        `📞 ስልክ: ${order.phone}\n` +
-        `📲 ብር የተላከበት ስልክ: ${order.senderPhone}\n` +
-        `🎟️ ቁጥሮች: ${numsStr}\n` +
-        `💰 ጠቅላላ ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
-        `🕒 ሰዓት: ${order.createdAt}`;
-
+      if (!token || !chatId) return;
       try {
-        const res = await fetch(dataUrl);
-        const blob = await res.blob();
-        const formData = new FormData();
-        formData.append("chat_id", chatId);
-        formData.append("photo", blob, `receipt_${order.id}.jpg`);
-        formData.append("caption", caption);
-
-        await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
-          body: formData
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: text,
+            parse_mode: "HTML"
+          })
         });
-      } catch (err) {}
+      } catch (e) {}
     }
 
     function saveTelegramConfig() {
-      const ch = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_ID;
       const tk = document.getElementById("tgBotTokenInput").value.trim();
-      db.telegram = { channel: ch, token: tk };
+      db.telegram = { token: tk };
       saveDB();
-      showToast("✅ የቴሌግራም ቻናል ማገናኛ ተቀምጧል!");
+      showToast("✅ የቦት Token ተቀምጧል!");
     }
+
+    // ==========================================
+    // SILENT PRIVATE ADMIN TRIGGER (5 TAPS • 0946161962 ONLY • NO PASSWORD)
+    // ==========================================
+    let tapCount = 0;
+    let firstTapTime = 0;
+    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
+      const now = Date.now();
+      if (tapCount === 0 || (now - firstTapTime) > 8000) {
+        tapCount = 1;
+        firstTapTime = now;
+      } else {
+        tapCount++;
+      }
+
+      if (tapCount >= 5 && (now - firstTapTime) <= 8000) {
+        tapCount = 0;
+        firstTapTime = 0;
+        // Completely silent for anyone other than 0946161962
+        if (db.profile && db.profile.phone === ADMIN_ALLOWED_PHONE) {
+          document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || "";
+          renderAdminOrders();
+          renderAdminRaffles();
+          renderAdminWinners();
+          renderAdminBanks();
+          document.getElementById("adminModal").classList.add("open");
+        }
+      }
+    });
 
     function compressImageFile(file, maxWidth, callback) {
       const reader = new FileReader();
@@ -1726,17 +1789,17 @@
     function handleCarPhotoPick(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      document.getElementById("carPhotoLabel").textContent = file.name;
       compressImageFile(file, 900, (dataUrl) => {
         uploadedCarPhotoData = dataUrl;
         const prev = document.getElementById("newCarPhotoPreview");
         prev.src = uploadedCarPhotoData;
         prev.classList.remove("hidden");
-        document.getElementById("carPhotoLabel").textContent = "✅ የመኪናው ፎቶ ተመርጧል (ሌላ ለመቀየር ይንኩ)";
       });
     }
 
     // ==========================================
-    // EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ)
+    // EDIT CAR SETTINGS MODAL (WITH WORKING SAVE + % SYNC)
     // ==========================================
     function openEditCarModal(id) {
       const r = db.raffles.find(x => x.id === id);
@@ -1744,15 +1807,30 @@
       editedCarPhotoData = r.image;
       document.getElementById("editCarId").value = r.id;
       document.getElementById("editCarPhotoPreview").src = r.image;
+      document.getElementById("editCarFileName").textContent = r.title + ".jpg";
       document.getElementById("editCarTitle").value = r.title;
       document.getElementById("editCarModel").value = r.model;
       document.getElementById("editCarPrice").value = r.price;
       document.getElementById("editCarTotal").value = r.totalTickets;
       document.getElementById("editCarSold").value = r.manualSoldOffset || 0;
+      const pct = r.totalTickets > 0 ? Math.round(((r.manualSoldOffset || 0) / r.totalTickets) * 100) : 0;
+      document.getElementById("editCarPercent").value = pct;
       const remDays = Math.max(0, Math.round((r.endTime - Date.now()) / 86400000));
       document.getElementById("editCarDays").value = remDays;
       document.getElementById("editCarDesc").value = r.desc || "";
       document.getElementById("editCarModal").classList.add("open");
+    }
+
+    function syncEditSoldFromPercent() {
+      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 140);
+      const pct = Math.max(0, Math.min(100, Number(document.getElementById("editCarPercent").value) || 0));
+      document.getElementById("editCarSold").value = Math.round((total * pct) / 100);
+    }
+
+    function syncEditPercentFromSold() {
+      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 140);
+      const sold = Math.max(0, Math.min(total, Number(document.getElementById("editCarSold").value) || 0));
+      document.getElementById("editCarPercent").value = Math.round((sold / total) * 100);
     }
 
     function closeEditCarModal() {
@@ -1762,35 +1840,49 @@
     function handleEditCarPhotoPick(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      document.getElementById("editCarFileName").textContent = file.name;
       compressImageFile(file, 900, (dataUrl) => {
         editedCarPhotoData = dataUrl;
         document.getElementById("editCarPhotoPreview").src = editedCarPhotoData;
-        showToast("✅ አዲስ ፎቶ ተመርጧል!");
       });
     }
 
     function saveEditedCar() {
       const id = document.getElementById("editCarId").value;
-      const r = db.raffles.find(x => x.id === id);
-      if (!r) return;
+      const idx = db.raffles.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const r = db.raffles[idx];
+      const newTotal = Math.max(1, Number(document.getElementById("editCarTotal").value) || r.totalTickets);
+      const pctVal = Number(document.getElementById("editCarPercent").value);
+      let newSold = Number(document.getElementById("editCarSold").value);
+
+      if (!isNaN(pctVal) && pctVal >= 0 && pctVal <= 100) {
+        newSold = Math.round((newTotal * pctVal) / 100);
+      }
 
       r.image = editedCarPhotoData || r.image;
       r.title = document.getElementById("editCarTitle").value.trim() || r.title;
       r.model = document.getElementById("editCarModel").value.trim() || r.model;
-      r.price = Number(document.getElementById("editCarPrice").value) || r.price;
-      r.totalTickets = Number(document.getElementById("editCarTotal").value) || r.totalTickets;
-      r.manualSoldOffset = Number(document.getElementById("editCarSold").value);
+      r.price = Math.max(1, Number(document.getElementById("editCarPrice").value) || r.price);
+      r.totalTickets = newTotal;
+      r.manualSoldOffset = Math.min(newTotal, Math.max(0, newSold));
+
       const newDays = Number(document.getElementById("editCarDays").value);
       if (!isNaN(newDays) && newDays >= 0) {
         r.endTime = Date.now() + (newDays * 86400 * 1000);
       }
       r.desc = document.getElementById("editCarDesc").value.trim();
 
+      db.raffles[idx] = r;
       saveDB();
       closeEditCarModal();
       renderAdminRaffles();
       renderHome();
-      showToast("✅ የመኪናው መረጃ በትክክል ተስተካክሏል!");
+      if (selectedRaffleId === r.id && isGridOpen) {
+        renderNumberGrid();
+      }
+      showToast("✅ ለውጡ ተቀምጧል! ለሁሉም ተጠቃሚ ተሰራጭቷል።");
     }
 
     // ==========================================
@@ -1832,49 +1924,13 @@
       closeDeletePinModal();
     }
 
-    // ==========================================
-    // SECRET 20-TAP ADMIN TRIGGER (LOGIN: 1962)
-    // ==========================================
-    let tapCount = 0;
-    let firstTapTime = 0;
-    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
-      const now = Date.now();
-      if (tapCount === 0 || (now - firstTapTime) > 10000) {
-        tapCount = 1;
-        firstTapTime = now;
-      } else {
-        tapCount++;
-      }
-      if (tapCount >= 20 && (now - firstTapTime) <= 10000) {
-        tapCount = 0;
-        firstTapTime = 0;
-        document.getElementById("adminPassInput").value = "";
-        document.getElementById("adminModal").classList.add("open");
-      }
-    });
-
-    function verifyAdminPass() {
-      if (document.getElementById("adminPassInput").value === ADMIN_LOGIN_PASS) {
-        document.getElementById("adminLoginBox").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        document.getElementById("tgChannelInput").value = db.telegram.channel || DEFAULT_CHANNEL_ID;
-        document.getElementById("tgBotTokenInput").value = db.telegram.token || "";
-        renderAdminOrders();
-        renderAdminRaffles();
-        renderAdminWinners();
-        renderAdminBanks();
-      } else {
-        showToast("❌ የተሳሳተ የይለፍ ቃል!");
-      }
-    }
-
     const i18n = {
       am: {
         all: "ሁሉም", popular: "ተወዳጅ", new: "አዲስ",
         activeLotteries: "በመካሄድ ላይ ያሉ ዕጣዎች",
         myTicketsTitle: "ቲኬቶች", trackSub: "የዕጣ ግዢዎችዎን ይከታተሉ",
         search: "ፈልግ", navHome: "Home", navTickets: "ቲኬቶች", navProfile: "መግለጫ",
-        buyTicket: "ትኬት ይግዙ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች",
+        buyTicket: "ቲኬት ይቁረጡ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች",
         registeredAccount: "የተመዘገቡበት አካውንት",
         personalInfoLocked: "የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)",
         fullNameLbl: "ሙሉ ስም", phoneLbl: "ስልክ ቁጥር"
@@ -1940,6 +1996,8 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
+      // Reload fresh raffles from storage so edits reflect immediately
+      db.raffles = safeRead("gf_raffles_v9", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2039,9 +2097,10 @@
     }, 1000);
 
     // ==========================================
-    // STRICT HIDDEN-UNTIL-CLICKED NUMBER PICKER FLOW
+    // BUY FLOW (HIDDEN GRID UNTIL BUTTON CLICKED)
     // ==========================================
     function openBuyFullScreen(raffleId) {
+      db.raffles = safeRead("gf_raffles_v9", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2057,9 +2116,7 @@
       document.getElementById("modalCarDesc").textContent = r.desc || "";
       document.getElementById("unitPriceLabel").textContent = r.price.toLocaleString();
       document.getElementById("receiptPreview").classList.add("hidden");
-      document.getElementById("fileLabel").textContent = "ከጋለሪ የክፍያ ፎቶ ይምረጡ (Gallery)";
-
-      // Keep inner number grid hidden until user taps "🎯 የዕጣ ቁጥር ይምረጡ"
+      document.getElementById("fileLabel").textContent = "No file chosen";
       document.getElementById("innerGridSection").classList.remove("open");
 
       showFsStep(1);
@@ -2093,7 +2150,6 @@
       renderHome();
     }
 
-    // Only opens and reveals the inner ticket numbers when clicked!
     function enterInnerNumberPicker() {
       isGridOpen = true;
       renderNumberGrid();
@@ -2101,7 +2157,7 @@
       gridBox.classList.add("open");
       setTimeout(() => {
         gridBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 60);
+      }, 50);
     }
 
     function changeQty(delta) {
@@ -2161,10 +2217,10 @@
       }
     }
 
-    function getTakenNumbers(raffleId) {
+    function getTakenNumbers(raffle) {
       const pending = new Set();
-      const sold = new Set();
-      db.orders.filter(o => o.raffleId === raffleId).forEach(o => {
+      const sold = getAutoScatteredSoldSet(raffle); // Scattered red tickets matching %
+      db.orders.filter(o => o.raffleId === raffle.id).forEach(o => {
         if (o.status === "pending") o.numbers.forEach(n => pending.add(n));
         if (o.status === "approved") o.numbers.forEach(n => sold.add(n));
       });
@@ -2173,7 +2229,7 @@
 
     function renderNumberGrid() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const { pending, sold } = getTakenNumbers(r.id);
+      const { pending, sold } = getTakenNumbers(r);
       const maxShow = Math.min(r.totalTickets, 140);
       let html = "";
       for (let i = 1; i <= maxShow; i++) {
@@ -2240,30 +2296,26 @@
     function previewReceipt(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      document.getElementById("fileLabel").textContent = file.name;
       compressImageFile(file, 900, (dataUrl) => {
         uploadedReceiptData = dataUrl;
         const img = document.getElementById("receiptPreview");
         img.src = uploadedReceiptData;
         img.classList.remove("hidden");
-        document.getElementById("fileLabel").textContent = "✅ የክፍያ ፎቶ ተመርጧል (ለመቀየር ይንኩ)";
       });
     }
 
-    async function submitOrder() {
+    function submitOrder() {
       const senderPhone = document.getElementById("senderPhoneInput").value.trim();
 
       if (!uploadedReceiptData) {
-        showToast("እባክዎ መጀመሪያ ከጋለሪ የክፍያ ፎቶ ይምረጡ!");
+        showToast("እባክዎ መጀመሪያ የክፍያ ፎቶ ይምረጡ!");
         return;
       }
       if (!/^0[79]\d{8}$/.test(senderPhone)) {
         showToast("እባክዎ ብር ያስገቡበትን 10 አሃዝ ስልክ ቁጥር ያስገቡ (09...)!");
         return;
       }
-
-      const btn = document.getElementById("btnSubmitOrder");
-      btn.disabled = true;
-      btn.textContent = "በመላክ ላይ...";
 
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const orderId = Math.floor(10000 + Math.random() * 90000);
@@ -2276,20 +2328,17 @@
         name: document.getElementById("buyerName").value.trim(),
         phone: document.getElementById("buyerPhone").value.trim(),
         senderPhone,
+        tgChatId: (db.profile && db.profile.tgChatId) || tgUserChatId || "",
         numbers: [...selectedNumbers],
         amount: r.price * selectedNumbers.length,
         receipt: uploadedReceiptData,
         status: "pending",
+        locked: false,
         createdAt: new Date().toLocaleString()
       };
 
       db.orders.unshift(newOrder);
       saveDB();
-
-      await forwardReceiptToTelegramChannel(newOrder, uploadedReceiptData);
-
-      btn.disabled = false;
-      btn.textContent = "ቀጥልና አረጋግጥ ✓";
 
       document.getElementById("orderCodeDisplay").textContent = `#${orderId}`;
       document.getElementById("confirmedNumsText").textContent = numsFormatted;
@@ -2330,21 +2379,9 @@
 
       listEl.innerHTML = filtered.map(o => {
         const numsText = o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ');
-        let badge = `<span class="status-badge status-pending">⏳ በመጠባበቅ ላይ (እስከ 24 ሰዓት)</span>`;
-        let statusNote = "";
-
-        if (o.status === "approved") {
-          badge = `<span class="status-badge status-active">✅ ጥያቄው ጸድቋል • መልካም ዕድል!</span>`;
-          statusNote = `<div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--green-dim); color:var(--green); font-size:12px; font-weight:700; line-height:1.5;">
-            🎉 እንኳን ደስ አለዎት! የያዙት ቁጥር <strong>${numsText}</strong> ጸድቆልዎታል። መልካም ዕድል እንመኝልዎታለን!
-          </div>`;
-        } else if (o.status === "rejected") {
-          badge = `<span class="status-badge status-rejected">❌ ጥያቄው ወድቋል</span>`;
-          statusNote = `<div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--red-dim); color:#fca5a5; font-size:12px; line-height:1.6;">
-            ❌ <strong>ጥያቄው ወድቋል!</strong> ጎበዝ አይደለህም፤ ያስገቡት የክፍያ ማረጋገጫ ትክክል አይደለም።<br>
-            የያዙት ቁጥር <strong>${numsText}</strong> (ትዕዛዝ #${o.id}) ውድቅ ተደርጓል። ለተጨማሪ መረጃ <strong>ጌች አፕ (Getachew Fikadu)</strong> ያነጋግሩ፤ መልካም ዕድል!
-          </div>`;
-        }
+        let badge = `<span class="status-badge status-pending">⏳ በመጠባበቅ ላይ</span>`;
+        if (o.status === "approved") badge = `<span class="status-badge status-active">✅ ጸድቋል</span>`;
+        if (o.status === "rejected") badge = `<span class="status-badge status-rejected">❌ ውድቅ ተደርጓል</span>`;
 
         return `
           <div class="ticket-item">
@@ -2354,9 +2391,8 @@
             </div>
             <div style="font-size:12px; color:var(--text-muted);">ትዕዛዝ: #${o.id} • ${o.name} (${o.phone})</div>
             <div style="font-size:13px; font-weight:800; color:var(--gold); margin-top:6px;">
-              የያዙት ቁጥር: ${numsText} • ${o.amount.toLocaleString()} Birr
+              ቁጥሮች: ${numsText} • ${o.amount.toLocaleString()} Birr
             </div>
-            ${statusNote}
           </div>
         `;
       }).join("");
@@ -2373,7 +2409,17 @@
 
     function openNotifications() {
       document.getElementById("notifDot").style.display = "none";
-      document.getElementById("notificationsList").innerHTML = db.winners.map(w => `
+      const myPhone = db.profile && db.profile.phone;
+      const myNotifs = db.userNotifications.filter(n => !myPhone || n.phone === myPhone);
+
+      const notifHtml = myNotifs.map(n => `
+        <div class="ticket-item" style="border-color:${n.type === 'approved' ? 'var(--green)' : 'var(--red)'};">
+          <div style="font-size:13px; line-height:1.6;">${n.message}</div>
+          <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${n.date}</div>
+        </div>
+      `).join("");
+
+      const winnersHtml = db.winners.map(w => `
         <div class="ticket-item" style="border-color:var(--border-gold);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="color:var(--gold); font-size:14px;">👤 ${w.name}</strong>
@@ -2386,11 +2432,13 @@
           <div style="font-size:10px; color:var(--text-muted);">🕒 ${w.date}</div>
         </div>
       `).join("");
+
+      document.getElementById("notificationsList").innerHTML = notifHtml + winnersHtml;
       document.getElementById("notifModal").classList.add("open");
     }
 
     // ==========================================
-    // ADMIN CONTROLS (WITH ⚙️ CAR SETTINGS & 4616 DELETE)
+    // ADMIN CONTROLS (TWO-STEP ✓/✕ CONFIRM + LOCK AFTER APPROVE)
     // ==========================================
     function switchAdminTab(tab, btn) {
       document.querySelectorAll("#adminDashboard .pill").forEach(p => p.classList.remove("active"));
@@ -2408,9 +2456,42 @@
         return;
       }
       container.innerHTML = db.orders.map(o => {
-        let statusBanner = `<span style="color:var(--gold);">PENDING (በመጠባበቅ ላይ)</span>`;
-        if (o.status === "approved") statusBanner = `<span style="color:var(--green);">✅ ጸድቋል (APPROVED)</span>`;
-        if (o.status === "rejected") statusBanner = `<span style="color:var(--red);">❌ ጥያቄው ወድቋል • ለተጠቃሚው ተልኳል</span>`;
+        const isConfirming = pendingDecisionConfirm && pendingDecisionConfirm.orderId === o.id;
+        let controlsHtml = "";
+
+        if (o.locked || o.status === "approved") {
+          controlsHtml = `
+            <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--green-dim); border:1px solid var(--green); color:var(--green); font-size:12px; font-weight:800; text-align:center;">
+              🔒 ጸድቋል (APPROVED & LOCKED) • ለተጠቃሚው ቴሌግራም ተልኳል
+            </div>
+          `;
+        } else if (o.status === "rejected") {
+          controlsHtml = `
+            <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--red-dim); border:1px solid var(--red); color:#fca5a5; font-size:12px; font-weight:800; text-align:center;">
+              ❌ ጥያቄው ውድቅ ተደርጓል • ለተጠቃሚው ቴሌግራም ተልኳል
+            </div>
+          `;
+        } else if (isConfirming) {
+          const actionText = pendingDecisionConfirm.decision === "approved"
+            ? "Accept ለማድረግ እርግጠኛ ነዎት?"
+            : "Reject ለማድረግ እርግጠኛ ነዎት?";
+          controlsHtml = `
+            <div class="confirm-box">
+              <span style="font-size:12px; font-weight:800; color:var(--gold);">${actionText}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="confirm-yes-btn" onclick="executeOrderDecision(${o.id}, '${pendingDecisionConfirm.decision}')">✓</button>
+                <button type="button" class="confirm-no-btn" onclick="cancelOrderDecision()">✕</button>
+              </div>
+            </div>
+          `;
+        } else {
+          controlsHtml = `
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button type="button" class="btn-full btn-green" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'approved')">✓ Accept (አጽድቅ)</button>
+              <button type="button" class="btn-full btn-red" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'rejected')">✕ Reject (ውድቅ)</button>
+            </div>
+          `;
+        }
 
         return `
           <div class="ticket-item">
@@ -2429,28 +2510,62 @@
                 <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.8); color:var(--gold); font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">🔍 ሙሉ ለማየት ይንኩ</div>
               </div>
             ` : ''}
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button type="button" class="btn-full btn-green" style="padding:9px;" onclick="decideOrder(${o.id}, 'approved')">✓ Accept (አጽድቅ)</button>
-              <button type="button" class="btn-full btn-red" style="padding:9px;" onclick="decideOrder(${o.id}, 'rejected')">✕ Reject (ውድቅ)</button>
-            </div>
-            <div style="font-size:12px; margin-top:8px; font-weight:700;">ሁኔታ: ${statusBanner}</div>
+            ${controlsHtml}
           </div>
         `;
       }).join("");
     }
 
-    function decideOrder(orderId, decision) {
+    function askOrderDecision(orderId, decision) {
+      pendingDecisionConfirm = { orderId, decision };
+      renderAdminOrders();
+    }
+
+    function cancelOrderDecision() {
+      pendingDecisionConfirm = null;
+      renderAdminOrders();
+    }
+
+    async function executeOrderDecision(orderId, decision) {
+      pendingDecisionConfirm = null;
       const order = db.orders.find(o => o.id === orderId);
-      if (!order) return;
+      if (!order || order.locked) return;
+
       order.status = decision;
+      order.locked = true; // Lock permanently once confirmed with ✓
       saveDB();
+
+      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
+      const countText = order.numbers.length;
+
+      let userMsg = "";
+      if (decision === "approved") {
+        userMsg =
+          `🎉 <b>እንኳን ደስ አለዎት!</b> የቲኬት ቆረጣዎ በተሳካ ሁኔታ ተሳክቷል።\n` +
+          `🚗 ዕጣ: <b>${order.raffleTitle}</b>\n` +
+          `🎟️ የጸደቁ ቁጥሮች (${countText}): <b>${numsStr}</b>\n` +
+          `🆔 ትዕዛዝ: #${order.id}\n` +
+          `መልካም ዕድል እንመኝልዎታለን!`;
+      } else {
+        userMsg =
+          `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
+      }
+
+      // Save notification + Send directly to User's Telegram Bot Main Chat (/start area)
+      db.userNotifications.unshift({
+        phone: order.phone,
+        type: decision,
+        message: userMsg,
+        date: new Date().toLocaleString()
+      });
+      saveDB();
+      document.getElementById("notifDot").style.display = "block";
+
+      await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
+
       renderAdminOrders();
       renderHome();
-      if (decision === "approved") {
-        showToast(`✅ ትዕዛዝ #${orderId} ጸድቋል! ለተጠቃሚው ተልኳል።`);
-      } else {
-        showToast(`❌ ጥያቄው ወድቋል • ለተጠቃሚው ተልኳል!`);
-      }
+      showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ለተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ለተጠቃሚው ቴሌግራም ተልኳል።");
     }
 
     function deleteOrder(orderId) {
@@ -2467,12 +2582,16 @@
       const title = document.getElementById("newCarTitle").value.trim();
       const model = document.getElementById("newCarModel").value.trim();
       const price = Number(document.getElementById("newCarPrice").value) || 4000;
-      const totalTickets = Number(document.getElementById("newCarTotal").value) || 140;
+      const totalTickets = Math.max(1, Number(document.getElementById("newCarTotal").value) || 140);
+      const pctInput = Number(document.getElementById("newCarPercent").value);
+      const soldOffset = !isNaN(pctInput) && pctInput > 0
+        ? Math.min(totalTickets, Math.round((totalTickets * pctInput) / 100))
+        : Math.ceil(totalTickets * 0.52);
       const days = Number(document.getElementById("newCarDays").value) || 7;
       const desc = document.getElementById("newCarDesc").value.trim();
 
       if (!uploadedCarPhotoData) {
-        return showToast("እባክዎ መጀመሪያ የመኪናውን ፎቶ ከጋለሪ ይምረጡ!");
+        return showToast("እባክዎ መጀመሪያ የመኪናውን ፎቶ ይምረጡ!");
       }
       if (!title) {
         return showToast("የመኪናውን ስም ያስገቡ!");
@@ -2488,7 +2607,7 @@
         image: uploadedCarPhotoData,
         price,
         totalTickets,
-        manualSoldOffset: Math.ceil(totalTickets * 0.52),
+        manualSoldOffset: soldOffset,
         endTime: Date.now() + (days * 86400 * 1000)
       });
       saveDB();
@@ -2496,35 +2615,39 @@
       uploadedCarPhotoData = "";
       document.getElementById("newCarPhotoFile").value = "";
       document.getElementById("newCarPhotoPreview").classList.add("hidden");
-      document.getElementById("carPhotoLabel").textContent = "የመኪናውን ፎቶ ከጋለሪ ይምረጡ (Gallery)";
+      document.getElementById("carPhotoLabel").textContent = "No file chosen";
       document.getElementById("newCarTitle").value = "";
       document.getElementById("newCarModel").value = "";
       document.getElementById("newCarPrice").value = "";
       document.getElementById("newCarTotal").value = "";
+      document.getElementById("newCarPercent").value = "";
       document.getElementById("newCarDays").value = "";
       document.getElementById("newCarDesc").value = "";
 
       renderAdminRaffles();
       renderHome();
-      showToast("✅ አዲስ መኪና ከነፎቶው ተመዝግቧል!");
+      showToast("✅ አዲስ መኪና ተመዝግቧል!");
     }
 
     function renderAdminRaffles() {
-      document.getElementById("adminRafflesList").innerHTML = db.raffles.map(r => `
-        <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="${r.image}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
-            <div style="overflow:hidden;">
-              <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.title}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">${r.price} Birr • Sold: ${r.manualSoldOffset}/${r.totalTickets}</div>
+      document.getElementById("adminRafflesList").innerHTML = db.raffles.map(r => {
+        const pct = r.totalTickets > 0 ? Math.round(((r.manualSoldOffset || 0) / r.totalTickets) * 100) : 0;
+        return `
+          <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <img src="${r.image}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+              <div style="overflow:hidden;">
+                <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.title}</strong>
+                <div style="font-size:11px; color:var(--text-muted);">${r.price} Birr • ${pct}% (${r.manualSoldOffset}/${r.totalTickets})</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="edit-btn" onclick="openEditCarModal('${r.id}')" title="Settings">⚙️ አስተካክል</button>
+              <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️</button>
             </div>
           </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="edit-btn" onclick="openEditCarModal('${r.id}')" title="Settings">⚙️ አስተካክል</button>
-            <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function deleteRaffle(id, title) {
@@ -2636,5 +2759,39 @@
     renderProfile();
     checkFirstEntrySignUp();
   </script>
+
+  <!-- =====================================================================
+       PYTHON TELEGRAM BOT + FLASK BACKEND (`bot.py`)
+       When user taps /start in Telegram Bot, it opens this Mini App and
+       allows direct notifications to their main Telegram chat (/start area):
+       ---------------------------------------------------------------------
+       import asyncio
+       from aiogram import Bot, Dispatcher, types
+       from aiogram.filters import CommandStart
+       from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
+
+       BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
+       WEBAPP_URL = "https://yonikende-pixel.github.io/your-repo/"
+
+       bot = Bot(token=BOT_TOKEN)
+       dp = Dispatcher()
+
+       @dp.message(CommandStart())
+       async def cmd_start(message: types.Message):
+           kb = InlineKeyboardMarkup(inline_keyboard=[
+               [InlineKeyboardButton(text="🏆 Getachew Fikadu ዕጣ ይቁረጡ", web_app=WebAppInfo(url=WEBAPP_URL))]
+           ])
+           await message.answer(
+               "እንኳን ወደ Getachew Fikadu ዕጣና እቁብ ቦት በደህና መጡ!\n"
+               "ትኬት ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ፦",
+               reply_markup=kb
+           )
+
+       async def main():
+           await dp.start_polling(bot)
+
+       if __name__ == "__main__":
+           asyncio.run(main())
+  ===================================================================== -->
 </body>
 </html>
