@@ -51,7 +51,7 @@
       min-height: 100vh;
     }
 
-    /* Entry Gate (Language Selection -> Sign Up) */
+    /* Entry Gate (Language -> Login / Sign Up) */
     .signup-gate {
       display: none;
       position: fixed;
@@ -92,8 +92,29 @@
       justify-content: space-between;
       cursor: pointer;
     }
-    .lang-choice-btn:active {
-      background: var(--gold-dim);
+    .auth-switch-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background: var(--gold);
+      color: #090b10;
     }
 
     /* Header */
@@ -478,7 +499,7 @@
     .status-pending { background: var(--gold-dim); color: var(--gold); }
     .status-rejected { background: var(--red-dim); color: var(--red); }
 
-    /* Clean Non-Animated File Picker Box */
+    /* Clean File Picker Box */
     .clean-file-box {
       border: 1px solid var(--border-gold);
       border-radius: 12px;
@@ -724,7 +745,7 @@
       gap: 7px;
     }
 
-    /* Inner Number Selection Container (Hidden until button clicked) */
+    /* Inner Number Selection Container */
     .inner-grid-section {
       display: none;
       background: var(--bg-card);
@@ -929,7 +950,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- FIRST-ENTRY GATE: STEP 1 LANGUAGE SELECTION -> STEP 2 SIGN UP -->
+  <!-- FIRST-ENTRY GATE: STEP 1 LANGUAGE -> STEP 2 SIGN UP / LOGIN -->
   <div id="signUpGate" class="signup-gate">
     <div class="signup-card">
       <div style="text-align:center; margin-bottom:18px;">
@@ -956,32 +977,49 @@
         </button>
       </div>
 
-      <!-- STEP 2: SIGN UP FORM (NAME & PHONE ONLY) -->
+      <!-- STEP 2: SIGN UP / LOGIN TABS -->
       <div id="gateStepForm" class="hidden">
-        <div style="text-align:center; margin-bottom:14px;">
-          <span style="display:inline-block; padding:5px 14px; border-radius:999px; background:var(--gold-dim); border:1px solid var(--border-gold); color:var(--gold); font-size:13px; font-weight:800;" id="gateFormBadge">
+        <div class="auth-switch-tabs">
+          <button type="button" class="auth-tab-btn active" id="tabBtnSignUp" onclick="switchAuthMode('signup')">📝 ተመዝገብ (Sign Up)</button>
+          <button type="button" class="auth-tab-btn" id="tabBtnLogin" onclick="switchAuthMode('login')">🔑 ግባ (Login)</button>
+        </div>
+
+        <!-- SIGN UP PANEL -->
+        <div id="authSignUpPanel">
+          <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gateNameLabel">
+            ስም (Name)
+          </label>
+          <input type="text" id="gateNameInput" class="input-field" placeholder="ስምዎን ያስገቡ" style="margin-bottom:12px;" />
+
+          <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gatePhoneLabel">
+            ስልክ ቁጥር (09... 10 አሃዝ ብቻ)
+          </label>
+          <input type="tel" id="gatePhoneInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="input-field" placeholder="0912345678" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" style="margin-bottom:6px; letter-spacing:1px; font-weight:700;" />
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;" id="gatePhoneHint">
+            በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ
+          </div>
+
+          <button type="button" class="btn-full btn-gold" id="gateSubmitBtn" onclick="completeSignUpGate()">
             ተመዝገብ
-          </span>
+          </button>
         </div>
 
-        <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gateNameLabel">
-          ስም (Name)
-        </label>
-        <input type="text" id="gateNameInput" class="input-field" placeholder="ስምዎን ያስገቡ" style="margin-bottom:12px;" />
+        <!-- LOGIN PANEL (PHONE OR NAME FOR ALREADY REGISTERED USERS) -->
+        <div id="authLoginPanel" class="hidden">
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px; line-height:1.5;">
+            ቀድመው የተመዘገቡበትን <strong>ስልክ ቁጥር (09...)</strong> ወይም <strong>ስም</strong> ያስገቡ፦
+          </p>
+          <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;">
+            ስልክ ቁጥር ወይም ስም (Phone or Name)
+          </label>
+          <input type="text" id="loginIdentifierInput" class="input-field" placeholder="09... ወይም ስም" style="margin-bottom:16px;" />
 
-        <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gatePhoneLabel">
-          ስልክ ቁጥር (09... 10 አሃዝ ብቻ)
-        </label>
-        <input type="tel" id="gatePhoneInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="input-field" placeholder="0912345678" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" style="margin-bottom:6px; letter-spacing:1px; font-weight:700;" />
-        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;" id="gatePhoneHint">
-          በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ
+          <button type="button" class="btn-full btn-green" onclick="completeLoginGate()">
+            🔑 ግባ (Login)
+          </button>
         </div>
 
-        <button type="button" class="btn-full btn-gold" id="gateSubmitBtn" onclick="completeSignUpGate()">
-          ተመዝገብ
-        </button>
-
-        <button type="button" style="width:100%; background:none; border:none; color:var(--text-muted); font-size:12px; margin-top:10px; cursor:pointer;" onclick="backToLangChoice()" id="gateChangeLangBtn">
+        <button type="button" style="width:100%; background:none; border:none; color:var(--text-muted); font-size:12px; margin-top:12px; cursor:pointer;" onclick="backToLangChoice()" id="gateChangeLangBtn">
           🌐 ቋንቋ ቀይር / Change Language
         </button>
       </div>
@@ -1013,7 +1051,7 @@
     </div>
   </div>
 
-  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ + UNLIMITED TICKET COUNT & PERCENTAGE) -->
+  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ) -->
   <div id="editCarModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
       <div class="modal-header">
@@ -1069,7 +1107,7 @@
       <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ገለጻ (Description)</label>
       <textarea id="editCarDesc" class="input-field" style="margin-bottom:10px;"></textarea>
 
-      <button type="button" class="btn-full btn-green" onclick="saveEditedCar()">💾 ለውጡን አስቀምጥ</button>
+      <button type="button" class="btn-full btn-green" onclick="saveEditedCar()">💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)</button>
     </div>
   </div>
 
@@ -1095,7 +1133,7 @@
         <option value="om">🌐 OM</option>
       </select>
 
-      <button type="button" class="icon-btn" onclick="openNotifications()" title="Notifications">
+      <button type="button" class="icon-btn" onclick="openNotifications()" title="Winners">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         <span class="notif-dot" id="notifDot"></span>
       </button>
@@ -1155,7 +1193,7 @@
       <div id="userTicketsList"></div>
     </section>
 
-    <!-- TAB 3: PROFILE (LOCKED READ-ONLY) -->
+    <!-- TAB 3: PROFILE (LOCKED READ-ONLY + LOGOUT BUTTON) -->
     <section id="tab-profile" class="section">
       <div class="card" style="padding:20px; text-align:center;">
         <div style="width:68px; height:68px; border-radius:50%; background:var(--gold-dim); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); margin:0 auto 12px;">
@@ -1181,10 +1219,15 @@
         </div>
 
         <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;" data-i18n="phoneLbl">ስልክ ቁጥር</label>
-        <div class="input-locked">
+        <div class="input-locked" style="margin-bottom:14px;">
           <span id="lockedPhoneBox">-</span>
           <span style="font-size:11px; color:var(--text-muted);">🔒</span>
         </div>
+
+        <!-- LOGOUT BUTTON -->
+        <button type="button" class="btn-full btn-red" onclick="logoutUser()">
+          🚪 ውጣ (Logout)
+        </button>
       </div>
 
       <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:26px;">
@@ -1342,11 +1385,11 @@
     </div>
   </div>
 
-  <!-- MODAL 2: NOTIFICATIONS & WINNERS -->
+  <!-- MODAL 2: WINNERS ONLY (NO USER APPROVAL MESSAGES HERE) -->
   <div id="notifModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="font-size:16px; font-weight:800;">🔔 Notifications & Latest Winners</h3>
+        <h3 style="font-size:16px; font-weight:800;">🏆 Latest Winners (አሸናፊዎች)</h3>
         <button type="button" class="close-btn" onclick="document.getElementById('notifModal').classList.remove('open')">✕</button>
       </div>
       <div id="notificationsList"></div>
@@ -1374,7 +1417,7 @@
 
         <div id="adm-raffles" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
-            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">አዲስ የመኪና ዕጣ ጨምር</h4>
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">አዲስ የመኪና ዕጣ ጨምር (ለሁሉም ተጠቃሚ ይለቀቃል)</h4>
 
             <div class="clean-file-box">
               <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:6px;">የመኪናውን ፎቶ ይምረጡ</label>
@@ -1393,7 +1436,7 @@
             <input type="number" id="newCarPercent" min="0" max="100" class="input-field" placeholder="የተያዘ ፐርሰንት % (ምሳሌ: 50 ወይም 75)" style="margin-bottom:6px;" />
             <input type="number" id="newCarDays" class="input-field" placeholder="የሚቆይበት ቀን (ምሳሌ: 7)" style="margin-bottom:6px;" />
             <textarea id="newCarDesc" class="input-field" placeholder="ስለ መኪናውና መቼ እንደሚወጣ ገለጻ..." style="margin-bottom:8px;"></textarea>
-            <button type="button" class="btn-full btn-green" onclick="addNewRaffle()">+ መኪና መዝግብ</button>
+            <button type="button" id="btnAddRaffle" class="btn-full btn-green" onclick="addNewRaffle()">+ መኪና መዝግብና ለሁሉም ልቀቅ</button>
           </div>
           <div id="adminRafflesList"></div>
         </div>
@@ -1426,16 +1469,16 @@
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
             <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦትና ቻናል ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              ስክሪንሾት ወደ ቻናል <strong>@getachewufikadujirata1</strong> እና ወደ ተጠቃሚው ቴሌግራም እንዲገባ የቦትዎን Token ያስገቡ፦
+              ስክሪንሾት ወደ ቻናል <strong>@getachewufikadujirata1</strong> እና መልእክቶች ወደ ተጠቃሚው ቴሌግራም ዋና ቻት በቀጥታ ይላካሉ፦
             </p>
-            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል ሊንክ</label>
-            <input type="text" id="tgChannelInput" class="input-field" value="https://t.me/getachewufikadujirata1" style="margin-bottom:8px;" />
+            <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">የቻናል Username / ሊንክ</label>
+            <input type="text" id="tgChannelInput" class="input-field" value="@getachewufikadujirata1" style="margin-bottom:8px;" />
 
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
-            <input type="text" id="tgBotTokenInput" class="input-field" placeholder="7812345678:AAH..." style="margin-bottom:10px;" />
+            <input type="text" id="tgBotTokenInput" class="input-field" value="9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios" style="margin-bottom:10px;" />
 
             <button type="button" class="btn-full btn-green" onclick="saveTelegramConfig()">💾 አስቀምጥ</button>
-            <button type="button" class="btn-full btn-gold" style="margin-top:8px;" onclick="openChannelLink()">🔗 ቻናሉን ክፈት (@getachewufikadujirata1)</button>
+            <button type="button" class="btn-full btn-gold" style="margin-top:8px;" onclick="testChannelConnection()">📤 ቻናሉን ሞክር (Test Channel)</button>
           </div>
         </div>
       </div>
@@ -1445,9 +1488,12 @@
   <script>
     const ADMIN_ALLOWED_PHONE = "0946161962";
     const ADMIN_DELETE_PASS = "4616";
-    const DEFAULT_BOT_TOKEN = "";
+    const DEFAULT_BOT_TOKEN = "9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios";
     const DEFAULT_CHANNEL_URL = "https://t.me/getachewufikadujirata1";
     const DEFAULT_CHANNEL_USERNAME = "@getachewufikadujirata1";
+
+    // Optional Global Shared Cloud Sync Endpoint (so Admin posts appear on ALL users' devices immediately)
+    const SHARED_SYNC_URL = window.GF_BACKEND_URL || "";
 
     let pendingDeleteAction = null;
     let pendingDecisionConfirm = null;
@@ -1539,34 +1585,161 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v10", defaultRaffles),
-      orders: safeRead("gf_orders_v10", []),
-      banks: safeRead("gf_banks_v10", defaultBanks),
-      winners: safeRead("gf_winners_v10", defaultWinners),
-      userNotifications: safeRead("gf_usernotifs_v10", []),
-      profile: safeRead("gf_profile_v10", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v10", { token: DEFAULT_BOT_TOKEN, channelUrl: DEFAULT_CHANNEL_URL })
+      raffles: safeRead("gf_raffles_v12", defaultRaffles),
+      orders: safeRead("gf_orders_v12", []),
+      banks: safeRead("gf_banks_v12", defaultBanks),
+      winners: safeRead("gf_winners_v12", defaultWinners),
+      usersRegistry: safeRead("gf_users_v12", []),
+      profile: safeRead("gf_profile_v12", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v12", { token: DEFAULT_BOT_TOKEN, channel: DEFAULT_CHANNEL_USERNAME })
     };
+
+    if (!db.telegram.token) db.telegram.token = DEFAULT_BOT_TOKEN;
+    if (!db.telegram.channel) db.telegram.channel = DEFAULT_CHANNEL_USERNAME;
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v10", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v10", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v10", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v10", JSON.stringify(db.winners));
-        localStorage.setItem("gf_usernotifs_v10", JSON.stringify(db.userNotifications));
-        localStorage.setItem("gf_profile_v10", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v10", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v12", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v12", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v12", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v12", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v12", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_profile_v12", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v12", JSON.stringify(db.telegram));
+      } catch (e) {}
+      pushGlobalSync();
+    }
+
+    // ==========================================
+    // GLOBAL BROADCAST SYNC (ADMIN POSTS -> ALL USERS)
+    // ==========================================
+    async function pushGlobalSync() {
+      if (!SHARED_SYNC_URL) return;
+      try {
+        await fetch(`${SHARED_SYNC_URL}/api/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            raffles: db.raffles,
+            banks: db.banks,
+            winners: db.winners,
+            orders: db.orders.map(o => ({ ...o, receipt: "" }))
+          })
+        });
       } catch (e) {}
     }
 
-    // Open Telegram Channel Properly (Inside Telegram WebApp or External Browser)
-    function openChannelLink() {
-      const url = (db.telegram && db.telegram.channelUrl) ? db.telegram.channelUrl.trim() : DEFAULT_CHANNEL_URL;
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && url.includes("t.me/")) {
-        window.Telegram.WebApp.openTelegramLink(url);
+    async function pullGlobalSync() {
+      if (!SHARED_SYNC_URL) return;
+      try {
+        const res = await fetch(`${SHARED_SYNC_URL}/api/sync`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
+          db.raffles = remote.raffles;
+          if (Array.isArray(remote.banks)) db.banks = remote.banks;
+          if (Array.isArray(remote.winners)) db.winners = remote.winners;
+          localStorage.setItem("gf_raffles_v12", JSON.stringify(db.raffles));
+          localStorage.setItem("gf_banks_v12", JSON.stringify(db.banks));
+          localStorage.setItem("gf_winners_v12", JSON.stringify(db.winners));
+          renderHome();
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // RELIABLE TELEGRAM CHANNEL RECEIPT UPLOAD (@getachewufikadujirata1)
+    // ==========================================
+    function dataURLToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = parts[0].match(/:(.*?);/)[1] || "image/jpeg";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function forwardReceiptToChannel(order, dataUrl) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      let chatId = (db.telegram && db.telegram.channel) ? db.telegram.channel.trim() : DEFAULT_CHANNEL_USERNAME;
+      if (chatId.includes("t.me/")) {
+        chatId = "@" + chatId.split("t.me/")[1].replace(/\//g, "").trim();
+      }
+      if (!chatId.startsWith("@") && !chatId.startsWith("-100")) {
+        chatId = "@" + chatId;
+      }
+      if (!token) return false;
+
+      const padLen = 3;
+      const numsStr = order.numbers.map(n => "#" + String(n).padStart(padLen, "0")).join(", ");
+      const caption =
+        `🧾 አዲስ የክፍያ ማረጋገጫ (New Receipt)\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `🆔 ትዕዛዝ: #${order.id}\n` +
+        `🚗 ዕጣ: ${order.raffleTitle}\n` +
+        `👤 ስም: ${order.name}\n` +
+        `📞 ስልክ: ${order.phone}\n` +
+        `📲 ብር የተላከበት: ${order.senderPhone}\n` +
+        `🎟️ ቁጥሮች: ${numsStr}\n` +
+        `💰 ክፍያ: ${order.amount.toLocaleString()} Birr\n` +
+        `🕒 ሰዓት: ${order.createdAt}`;
+
+      try {
+        const blob = dataURLToBlob(dataUrl);
+        const fd = new FormData();
+        fd.append("chat_id", chatId);
+        fd.append("photo", blob, `receipt_${order.id}.jpg`);
+        fd.append("caption", caption);
+
+        const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+          method: "POST",
+          body: fd
+        });
+        const json = await resp.json();
+        return Boolean(json && json.ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function sendDirectTelegramBotMessage(chatId, text) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token || !chatId) return false;
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: text,
+            parse_mode: "HTML"
+          })
+        });
+        const json = await resp.json();
+        return Boolean(json && json.ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveTelegramConfig() {
+      const tk = document.getElementById("tgBotTokenInput").value.trim() || DEFAULT_BOT_TOKEN;
+      const ch = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_USERNAME;
+      db.telegram = { token: tk, channel: ch };
+      saveDB();
+      showToast("✅ የቦትና ቻናል ማገናኛ ተቀምጧል!");
+    }
+
+    async function testChannelConnection() {
+      const token = document.getElementById("tgBotTokenInput").value.trim() || DEFAULT_BOT_TOKEN;
+      let chatId = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_USERNAME;
+      if (chatId.includes("t.me/")) chatId = "@" + chatId.split("t.me/")[1].replace(/\//g, "").trim();
+      const ok = await sendDirectTelegramBotMessage(chatId, "✅ <b>Getachew Fikadu</b> ቦት ከቻናሉ ጋር በትክክል ተገናኝቷል!");
+      if (ok) {
+        showToast("✅ ቻናሉ በትክክል ይሰራል! ቴሌግራምዎን ይመልከቱ።");
       } else {
-        window.open(url, "_blank");
+        showToast("⚠️ ቦቱ በቻናሉ ውስጥ Admin መሆኑን ያረጋግጡ!");
       }
     }
 
@@ -1601,12 +1774,11 @@
     }
 
     // ==========================================
-    // INITIAL LANGUAGE CHOICE -> SIGN UP GATE (NAME & PHONE ONLY)
+    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN + LOGOUT
     // ==========================================
     const gateTranslations = {
       am: {
-        sub: "ለመቀጠል መጀመሪያ ስም እና ስልክ ቁጥርዎን ይመዝገቡ",
-        badge: "📝 ተመዝገብ",
+        sub: "ለመቀጠል ይመዝገቡ ወይም ቀድመው ከተመዘገቡ ይግቡ",
         nameLbl: "ስም (Name)",
         namePh: "ስምዎን ያስገቡ",
         phoneLbl: "ስልክ ቁጥር (09... 10 አሃዝ ብቻ)",
@@ -1615,8 +1787,7 @@
         changeLang: "🌐 ቋንቋ ቀይር"
       },
       en: {
-        sub: "Please register with your name and phone number",
-        badge: "📝 Sign Up",
+        sub: "Sign up or log in with your registered phone/name",
         nameLbl: "Name",
         namePh: "Enter your name",
         phoneLbl: "Phone Number (09... 10 digits only)",
@@ -1625,8 +1796,7 @@
         changeLang: "🌐 Change Language"
       },
       om: {
-        sub: "Itti fufuuf jalqaba maqaa fi lakkoofsa bilbilaa galmaa'aa",
-        badge: "📝 Galmaa'i",
+        sub: "Itti fufuuf galmaa'aa ykn yoo galmooftan seenaa",
         nameLbl: "Maqaa (Name)",
         namePh: "Maqaa keessan galchaa",
         phoneLbl: "Lakkoofsa Bilbilaa (09... lakkoofsa 10 qofa)",
@@ -1636,8 +1806,16 @@
       }
     };
 
+    function switchAuthMode(mode) {
+      const isSignUp = mode === "signup";
+      document.getElementById("tabBtnSignUp").classList.toggle("active", isSignUp);
+      document.getElementById("tabBtnLogin").classList.toggle("active", !isSignUp);
+      document.getElementById("authSignUpPanel").classList.toggle("hidden", !isSignUp);
+      document.getElementById("authLoginPanel").classList.toggle("hidden", isSignUp);
+    }
+
     function checkFirstEntrySignUp() {
-      if (tgUserChatId && db.profile) {
+      if (tgUserChatId && db.profile && db.profile.phone) {
         db.profile.tgChatId = tgUserChatId;
         saveDB();
       }
@@ -1663,7 +1841,6 @@
 
       const gt = gateTranslations[lang] || gateTranslations.am;
       document.getElementById("gateSubtitle").textContent = gt.sub;
-      document.getElementById("gateFormBadge").textContent = gt.badge;
       document.getElementById("gateNameLabel").textContent = gt.nameLbl;
       document.getElementById("gateNameInput").placeholder = gt.namePh;
       document.getElementById("gatePhoneLabel").textContent = gt.phoneLbl;
@@ -1671,6 +1848,7 @@
       document.getElementById("gateSubmitBtn").textContent = gt.submitBtn;
       document.getElementById("gateChangeLangBtn").textContent = gt.changeLang;
 
+      switchAuthMode("signup");
       document.getElementById("gateStepLang").classList.add("hidden");
       document.getElementById("gateStepForm").classList.remove("hidden");
     }
@@ -1695,29 +1873,96 @@
       const phone = document.getElementById("gatePhoneInput").value.trim();
 
       if (name.length < 2) {
-        showToast(
-          currentLang === "en" ? "Please enter your name!" :
-          currentLang === "om" ? "Maaloo maqaa keessan galchaa!" :
-          "እባክዎ ስምዎን ያስገቡ!"
-        );
+        showToast("እባክዎ ስምዎን ያስገቡ!");
         return;
       }
 
       if (!/^0[79]\d{8}$/.test(phone)) {
-        showToast(
-          currentLang === "en" ? "Phone must be 10 digits starting with 09 or 07!" :
-          currentLang === "om" ? "Lakkoofsi bilbilaa 09 ykn 07 jalqabee lakkoofsa 10 ta'uu qaba!" :
-          "ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!"
-        );
+        showToast("ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!");
         return;
       }
 
-      db.profile = { name, phone, lang: currentLang, tgChatId: tgUserChatId || db.profile.tgChatId || "" };
+      const userObj = {
+        name,
+        phone,
+        lang: currentLang,
+        tgChatId: tgUserChatId || (db.profile && db.profile.tgChatId) || ""
+      };
+
+      // Save in usersRegistry so user can Log In again after Logout
+      const existingIdx = db.usersRegistry.findIndex(u => u.phone === phone);
+      if (existingIdx >= 0) {
+        db.usersRegistry[existingIdx] = userObj;
+      } else {
+        db.usersRegistry.push(userObj);
+      }
+
+      db.profile = userObj;
       saveDB();
       document.getElementById("signUpGate").classList.remove("open");
       updateHeaderSignUpBadge();
       renderProfile();
       showToast(`✅ እንኳን ደህና መጡ ${name}!`);
+    }
+
+    function completeLoginGate() {
+      const query = document.getElementById("loginIdentifierInput").value.trim().toLowerCase();
+      if (!query) {
+        showToast("እባክዎ የተመዘገቡበትን ስልክ ቁጥር ወይም ስም ያስገቡ!");
+        return;
+      }
+
+      // Check registered users and past orders
+      let foundUser = db.usersRegistry.find(
+        u => u.phone === query || u.name.toLowerCase() === query
+      );
+
+      if (!foundUser) {
+        const fromOrder = db.orders.find(
+          o => o.phone === query || o.name.toLowerCase() === query
+        );
+        if (fromOrder) {
+          foundUser = {
+            name: fromOrder.name,
+            phone: fromOrder.phone,
+            lang: currentLang,
+            tgChatId: tgUserChatId || fromOrder.tgChatId || ""
+          };
+          db.usersRegistry.push(foundUser);
+        }
+      }
+
+      // Reject unregistered phone numbers/names
+      if (!foundUser) {
+        showToast("❌ ይህ ስልክ ቁጥር ወይም ስም አልተመዘገበም! መጀመሪያ «ተመዝገብ» የሚለውን ይጫኑ።");
+        return;
+      }
+
+      if (tgUserChatId) foundUser.tgChatId = tgUserChatId;
+      foundUser.lang = currentLang;
+      db.profile = foundUser;
+      saveDB();
+
+      document.getElementById("signUpGate").classList.remove("open");
+      updateHeaderSignUpBadge();
+      renderProfile();
+      showToast(`✅ እንኳን ተመለሱ ${foundUser.name}!`);
+    }
+
+    function logoutUser() {
+      // Keep user in usersRegistry so they can log back in, clear active session
+      db.profile = { name: "", phone: "", lang: currentLang, tgChatId: tgUserChatId || "" };
+      saveDB();
+      updateHeaderSignUpBadge();
+      document.getElementById("loginIdentifierInput").value = "";
+      document.getElementById("gateNameInput").value = "";
+      document.getElementById("gatePhoneInput").value = "";
+
+      // Open Login/SignUp screen immediately
+      selectInitialLanguage(currentLang);
+      switchAuthMode("login");
+      document.getElementById("signUpGate").classList.add("open");
+      showToast("🚪 በተሳካ ሁኔታ ወጥተዋል (Logged out)");
     }
 
     function updateHeaderSignUpBadge() {
@@ -1728,58 +1973,6 @@
       } else {
         btn.textContent = currentLang === "en" ? "📝 Sign Up" : currentLang === "om" ? "📝 Galmaa'i" : "📝 ተመዝገብ";
       }
-    }
-
-    // ==========================================
-    // TELEGRAM CHANNEL & USER BOT MESSAGING
-    // ==========================================
-    async function forwardReceiptToChannel(order, dataUrl) {
-      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (!token) return;
-      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
-      const caption =
-        `🧾 አዲስ የክፍያ ማረጋገጫ\n` +
-        `🆔 ትዕዛዝ: #${order.id}\n` +
-        `🚗 ዕጣ: ${order.raffleTitle}\n` +
-        `👤 ስም: ${order.name}\n` +
-        `📞 ስልክ: ${order.phone}\n` +
-        `📲 ብር የተላከበት: ${order.senderPhone}\n` +
-        `🎟️ ቁጥሮች: ${numsStr}\n` +
-        `💰 ክፍያ: ${order.amount.toLocaleString()} Birr`;
-
-      try {
-        const res = await fetch(dataUrl);
-        const blob = await res.blob();
-        const fd = new FormData();
-        fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
-        fd.append("photo", blob, `receipt_${order.id}.jpg`);
-        fd.append("caption", caption);
-        await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
-      } catch (e) {}
-    }
-
-    async function sendDirectTelegramBotMessage(chatId, text) {
-      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (!token || !chatId) return;
-      try {
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: text,
-            parse_mode: "HTML"
-          })
-        });
-      } catch (e) {}
-    }
-
-    function saveTelegramConfig() {
-      const tk = document.getElementById("tgBotTokenInput").value.trim();
-      const chUrl = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_URL;
-      db.telegram = { token: tk, channelUrl: chUrl };
-      saveDB();
-      showToast("✅ ተቀምጧል!");
     }
 
     // ==========================================
@@ -1800,8 +1993,8 @@
         tapCount = 0;
         firstTapTime = 0;
         if (db.profile && db.profile.phone === ADMIN_ALLOWED_PHONE) {
-          document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || "";
-          document.getElementById("tgChannelInput").value = (db.telegram && db.telegram.channelUrl) || DEFAULT_CHANNEL_URL;
+          document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || DEFAULT_BOT_TOKEN;
+          document.getElementById("tgChannelInput").value = (db.telegram && db.telegram.channel) || DEFAULT_CHANNEL_USERNAME;
           renderAdminOrders();
           renderAdminRaffles();
           renderAdminWinners();
@@ -2044,7 +2237,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v10", db.raffles);
+      db.raffles = safeRead("gf_raffles_v12", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2147,7 +2340,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v10", db.raffles);
+      db.raffles = safeRead("gf_raffles_v12", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2275,7 +2468,6 @@
       return { pending, sold };
     }
 
-    // Renders exact totalTickets set by Admin (e.g., 140, 1100, 2500)
     function renderNumberGrid() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const { pending, sold } = getTakenNumbers(r);
@@ -2394,6 +2586,7 @@
       db.orders.unshift(newOrder);
       saveDB();
 
+      // Forward receipt screenshot directly to @getachewufikadujirata1 channel
       await forwardReceiptToChannel(newOrder, uploadedReceiptData);
 
       btn.disabled = false;
@@ -2466,18 +2659,9 @@
       document.getElementById("lockedPhoneBox").textContent = ph;
     }
 
+    // Winners Only (User approval/rejection messages go directly to Telegram Bot main chat)
     function openNotifications() {
       document.getElementById("notifDot").style.display = "none";
-      const myPhone = db.profile && db.profile.phone;
-      const myNotifs = db.userNotifications.filter(n => !myPhone || n.phone === myPhone);
-
-      const notifHtml = myNotifs.map(n => `
-        <div class="ticket-item" style="border-color:${n.type === 'approved' ? 'var(--green)' : 'var(--red)'};">
-          <div style="font-size:13px; line-height:1.6;">${n.message}</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${n.date}</div>
-        </div>
-      `).join("");
-
       const winnersHtml = db.winners.map(w => `
         <div class="ticket-item" style="border-color:var(--border-gold);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2492,7 +2676,7 @@
         </div>
       `).join("");
 
-      document.getElementById("notificationsList").innerHTML = notifHtml + winnersHtml;
+      document.getElementById("notificationsList").innerHTML = winnersHtml || `<p style="text-align:center; color:var(--text-muted); font-size:13px;">ምንም ማስታወቂያ የለም</p>`;
       document.getElementById("notifModal").classList.add("open");
     }
 
@@ -2521,13 +2705,13 @@
         if (o.locked || o.status === "approved") {
           controlsHtml = `
             <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--green-dim); border:1px solid var(--green); color:var(--green); font-size:12px; font-weight:800; text-align:center;">
-              🔒 ጸድቋል (APPROVED & LOCKED) • ለተጠቃሚው ቴሌግራም ተልኳል
+              🔒 ጸድቋል (APPROVED & LOCKED) • ወደ ተጠቃሚው ቴሌግራም ተልኳል
             </div>
           `;
         } else if (o.status === "rejected") {
           controlsHtml = `
             <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--red-dim); border:1px solid var(--red); color:#fca5a5; font-size:12px; font-weight:800; text-align:center;">
-              ❌ ጥያቄው ውድቅ ተደርጓል • ለተጠቃሚው ቴሌግራም ተልኳል
+              ❌ ጥያቄው ውድቅ ተደርጓል • ወደ ተጠቃሚው ቴሌግራም ተልኳል
             </div>
           `;
         } else if (isConfirming) {
@@ -2610,20 +2794,16 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
-      db.userNotifications.unshift({
-        phone: order.phone,
-        type: decision,
-        message: userMsg,
-        date: new Date().toLocaleString()
-      });
-      saveDB();
-      document.getElementById("notifDot").style.display = "block";
-
-      await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
+      // Send directly to User's Main Telegram Bot Chat (/start area)
+      const sent = await sendDirectTelegramBotMessage(order.tgChatId, userMsg);
 
       renderAdminOrders();
       renderHome();
-      showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ለተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ለተጠቃሚው ቴሌግራም ተልኳል።");
+      if (sent) {
+        showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።");
+      } else {
+        showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! (ተጠቃሚው በቴሌግራም ቦት ሲገባ ይደርሰዋል)" : "❌ ውድቅ ተደርጓል!");
+      }
     }
 
     function deleteOrder(orderId) {
@@ -2636,7 +2816,7 @@
       });
     }
 
-    function addNewRaffle() {
+    async function addNewRaffle() {
       const title = document.getElementById("newCarTitle").value.trim();
       const model = document.getElementById("newCarModel").value.trim();
       const price = Number(document.getElementById("newCarPrice").value) || 4000;
@@ -2655,7 +2835,7 @@
         return showToast("የመኪናውን ስም ያስገቡ!");
       }
 
-      db.raffles.push({
+      const newRaffle = {
         id: "r_" + Date.now(),
         featured: false,
         tag: "new",
@@ -2667,8 +2847,31 @@
         totalTickets,
         manualSoldOffset: soldOffset,
         endTime: Date.now() + (days * 86400 * 1000)
-      });
+      };
+
+      db.raffles.unshift(newRaffle);
       saveDB();
+
+      // Broadcast new raffle announcement to Telegram channel so all users see it immediately
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (token) {
+        try {
+          const blob = dataURLToBlob(uploadedCarPhotoData);
+          const fd = new FormData();
+          fd.append("chat_id", DEFAULT_CHANNEL_USERNAME);
+          fd.append("photo", blob, `car_${newRaffle.id}.jpg`);
+          fd.append(
+            "caption",
+            `🚗 አዲስ የመኪና ዕጣ ተለቋል!\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `🏆 ${newRaffle.title} (${newRaffle.model})\n` +
+            `🎟️ የትኬት ዋጋ: ${newRaffle.price.toLocaleString()} Birr\n` +
+            `🔢 ጠቅላላ ትኬቶች: ${newRaffle.totalTickets}\n` +
+            `ትኬትዎን አሁኑኑ ይቁረጡ!`
+          );
+          await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
+        } catch (e) {}
+      }
 
       uploadedCarPhotoData = "";
       document.getElementById("newCarPhotoFile").value = "";
@@ -2684,7 +2887,7 @@
 
       renderAdminRaffles();
       renderHome();
-      showToast("✅ አዲስ መኪና ተመዝግቧል!");
+      showToast("✅ አዲስ መኪና ተመዝግቦ ለሁሉም ተጠቃሚ ተለቋል!");
     }
 
     function renderAdminRaffles() {
@@ -2816,6 +3019,46 @@
     renderHome();
     renderProfile();
     checkFirstEntrySignUp();
+    pullGlobalSync();
   </script>
+
+  <!-- =====================================================================
+       PYTHON SHARED BACKEND + TELEGRAM BOT (`server.py`)
+       Run this on PythonAnywhere / Render / VPS and set `window.GF_BACKEND_URL`
+       so every Admin car post syncs instantaneously across all users' phones:
+       ---------------------------------------------------------------------
+       from flask import Flask, request, jsonify, send_file
+       import json, os
+
+       app = Flask(__name__)
+       SYNC_FILE = "shared_state.json"
+
+       @app.after_request
+       def add_cors(resp):
+           resp.headers["Access-Control-Allow-Origin"] = "*"
+           resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+           resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+           return resp
+
+       @app.route("/")
+       def home():
+           return send_file("index.html")
+
+       @app.route("/api/sync", methods=["GET", "POST", "OPTIONS"])
+       def sync():
+           if request.method == "OPTIONS":
+               return "", 204
+           if request.method == "POST":
+               with open(SYNC_FILE, "w", encoding="utf-8") as f:
+                   json.dump(request.json, f, ensure_ascii=False)
+               return jsonify({"ok": True})
+           if not os.path.exists(SYNC_FILE):
+               return jsonify({})
+           with open(SYNC_FILE, "r", encoding="utf-8") as f:
+               return jsonify(json.load(f))
+
+       if __name__ == "__main__":
+           app.run(host="0.0.0.0", port=5000)
+  ===================================================================== -->
 </body>
 </html>
